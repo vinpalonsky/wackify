@@ -215,6 +215,10 @@ details .group {
   background: none;
   cursor: grab;
 }
+.range input:focus-visible {
+  outline-offset: -1px;
+  border-radius: 0.5rem;
+}
 .range input:active {
   cursor: grabbing;
 }
