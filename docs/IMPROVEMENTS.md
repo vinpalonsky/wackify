@@ -14,13 +14,13 @@ This file holds every idea for the project. Ideas are never deleted; only their 
 - The app will be a new repository inside the `wacky-images` folder. The four older repositories stay untouched and outside it.
 - The first version contains ideas 1 to 5, 7, 8, 10, 15 to 17, 20, 22, 24 to 30 and 35.
 - The main wave style is mockup version 2 (taller waves next to darker areas). Version 3 (filled shapes) is an option.
-- The owner wants a name that contains "wacky". The working name is **Wackify**, pending the owner's confirmation.
+- The owner wants a name that contains "wacky". The name is **Wackify**, approved with the first version plan.
 - Four skills are installed only for this project, in `.claude/skills/`: `frontend-design`, `web-design-guidelines`, `accessibility` and `vitest`.
 
 ## What the ideas are based on
 
 - **Older repositories:** `fourier-series-drawings`, `drawing-to-svg`, `3d-graphics` and `function-graphics`. None of them can open a photo, and none is a website.
-- **Throwaway mockup:** a test page found edges in a simple 360 x 300 sample image and drew them as waves. Finding the edges took about 80 ms. It was not tested with a real photo.
+- **Throwaway mockup:** a test page found edges in a simple 360 x 300 sample image and drew them as waves. Finding the edges took about 80 ms. It was not tested with a real photo at that point. The finished edge finder was later tested with a macaw and a lighthouse photo and handled both well.
 - **Similar websites:** the dots effect is common online, and drawing rows of waves by brightness already exists (SquiggleDraw and SquiggleCam). A short search found no website that draws the edges themselves as waves.
 
 ---
@@ -28,7 +28,7 @@ This file holds every idea for the project. Ideas are never deleted; only their 
 ## Ideas from the project owner
 
 ### 1. Draw the outlines of an image with waves
-- **Status:** chosen for the first version (2026-12-24)
+- **Status:** done (2026-12-24)
 - **Difficulty:** Medium. **Impact:** High.
 - **Now:** no repository can process a photo. The Fourier project only reads SVG files.
 - **After:** the app finds the edges in the image, joins them into lines, and bends each line into a wave.
@@ -37,7 +37,7 @@ This file holds every idea for the project. Ideas are never deleted; only their 
 - **Owner's choice:** version 2 of the mockup, with taller waves next to darker areas. Version 3, with filled shapes, is an extra option (idea 8). Each line is made of two crossing waves (idea 35).
 
 ### 2. Draw the image with dots
-- **Status:** chosen for the first version (2026-12-24)
+- **Status:** done (2026-12-24)
 - **Difficulty:** Easy. **Impact:** High.
 - **Now:** this effect does not exist in any repository.
 - **After:** the image becomes a grid of dots. The user chooses whether darkness changes the size of the dots or their lightness.
@@ -45,21 +45,21 @@ This file holds every idea for the project. Ideas are never deleted; only their 
 - **Risks:** many websites already do this, so it should support the wavy effect and not be the main attraction.
 
 ### 3. Upload an image, choose an effect and see the result automatically
-- **Status:** chosen for the first version (2026-12-24)
+- **Status:** done (2026-12-24)
 - **Difficulty:** Medium. **Impact:** High.
 - **Now:** the older programs are desktop windows controlled with the keyboard.
 - **After:** a single page accepts an image by button, drag and drop, or paste. The result appears without pressing "Generate" and updates when a setting changes.
 - **Risks:** very large photos must be reduced before processing, and unsupported files need a clear message.
 
 ### 4. Settings for waves, dots and colors
-- **Status:** chosen for the first version (2026-12-24)
+- **Status:** done (2026-12-24)
 - **Difficulty:** Easy. **Impact:** High.
 - **Now:** in `fourier-series-drawings/constants.py` the colors are fixed, and the other values only change through keyboard shortcuts.
 - **After:** each effect shows its own sliders and color pickers, such as wave frequency, wave height, line thickness, line color and background color.
 - **Risks:** too many settings can overwhelm people. The main ones should be visible and the rest grouped under "More".
 
 ### 5. Make new filters easy to add
-- **Status:** chosen for the first version (2026-12-24)
+- **Status:** done (2026-12-24)
 - **Difficulty:** Medium. **Impact:** High.
 - **Now:** the older projects mix calculations, drawing and controls in the same files, for example `fourier-series-drawings/main.py`.
 - **After:** each filter is one file that states its name, its settings and how it draws. The app creates the menu entry and the controls from that file.
@@ -74,7 +74,7 @@ This file holds every idea for the project. Ideas are never deleted; only their 
 - **Risks:** it needs fast drawing, so it depends on idea 25. It must respect the system setting for reduced motion.
 
 ### 7. Choose a better name
-- **Status:** chosen for the first version (2026-12-24)
+- **Status:** done (2026-12-24)
 - **Difficulty:** Easy. **Impact:** Medium.
 - **Now:** "wacky images" does not say what the app does.
 - **Owner's preference:** keep the word "wacky". The recommended name is now **Wackify**: "make it wacky" describes what the app does to a picture, and it still fits when new effects are added. One small GitHub repository about music taste uses the name, and a web search found no product with it. Other options with "wacky" are **Wacky Lines** (nothing found with that name) and **Wacky Waves** (already a mobile surfing game).
@@ -91,7 +91,7 @@ This file holds every idea for the project. Ideas are never deleted; only their 
 ## Effects
 
 ### 8. Fill the shapes with rows of waves
-- **Status:** chosen for the first version (2026-12-24)
+- **Status:** done (2026-12-24)
 - **Difficulty:** Easy. **Impact:** High.
 - **Now:** outlines alone lose the light and dark areas of the image.
 - **After:** rows of small waves fill the shapes and get taller where the image is darker. This can be combined with idea 1 or used alone. It is version 3 of the mockup.
@@ -105,7 +105,7 @@ This file holds every idea for the project. Ideas are never deleted; only their 
 - **Risks:** it works best with closed outlines. The number of waves must stay at or below the number of points, because the original code gave an error of 14 pixels on a 20-pixel square with 201 arrows and 100 points.
 
 ### 10. Use the colors of the image, or ready-made palettes
-- **Status:** chosen for the first version (2026-12-24)
+- **Status:** done (2026-12-24)
 - **Difficulty:** Easy. **Impact:** High.
 - **Now:** the mockup draws everything in one color.
 - **After:** lines and dots can take the color of the original image at each point, or use a small set of ready-made color palettes.
@@ -144,21 +144,21 @@ This file holds every idea for the project. Ideas are never deleted; only their 
 ## Look and ease of use
 
 ### 15. A distinctive visual design
-- **Status:** chosen for the first version (2026-12-24)
+- **Status:** done (2026-12-24)
 - **Difficulty:** Medium. **Impact:** High.
 - **Now:** the older programs show white lines on a black window, and there is no design to continue from.
 - **After:** the page has its own identity, where the artwork is the main element and the controls feel playful.
 - **Risks:** decoration must not compete with the user's image.
 
 ### 16. Sample images
-- **Status:** chosen for the first version (2026-12-24)
+- **Status:** done (2026-12-24)
 - **Difficulty:** Easy. **Impact:** High.
 - **Now:** a visitor without an image at hand would see an empty page.
 - **After:** the page opens with a sample already converted, and offers a few others to try.
 - **Risks:** samples must be our own drawings or free to use.
 
 ### 17. Download the result as PNG or SVG
-- **Status:** chosen for the first version (2026-12-24)
+- **Status:** done (2026-12-24)
 - **Difficulty:** Easy. **Impact:** High.
 - **Now:** the planned result can only be seen on screen.
 - **After:** the user can save a PNG (a normal image) or an SVG (shapes that stay sharp at any size, useful for printing).
@@ -179,7 +179,7 @@ This file holds every idea for the project. Ideas are never deleted; only their 
 - **Risks:** it must also work with a keyboard.
 
 ### 20. Phone layout
-- **Status:** chosen for the first version (2026-12-24)
+- **Status:** done (2026-12-24)
 - **Difficulty:** Medium. **Impact:** High.
 - **Now:** the older programs have fixed window sizes, such as 800 x 600.
 - **After:** on a phone the artwork stays visible while the controls sit below it, within reach of the thumb.
@@ -193,7 +193,7 @@ This file holds every idea for the project. Ideas are never deleted; only their 
 - **Risks:** old links should keep working when settings change.
 
 ### 22. Accessibility
-- **Status:** chosen for the first version (2026-12-24)
+- **Status:** done (2026-12-24)
 - **Difficulty:** Easy. **Impact:** Medium.
 - **Now:** the older programs only use undocumented or memorized keys and have no labels.
 - **After:** everything works with a keyboard, controls have clear labels for screen readers (programs that read the page aloud), text has good contrast, and motion respects the system setting.
@@ -211,49 +211,49 @@ This file holds every idea for the project. Ideas are never deleted; only their 
 ## Structure, speed and safety
 
 ### 24. Build with TypeScript and Vite, without a user interface framework
-- **Status:** chosen for the first version (2026-12-24)
+- **Status:** done (2026-12-24)
 - **Difficulty:** Easy. **Impact:** High.
 - **Now:** the older projects use Python and Rust desktop libraries that do not suit a website.
 - **After:** the app uses TypeScript (JavaScript with error checking) and Vite (a tool that runs and packages the site). It is a single page, so a framework such as React would add weight without much benefit.
 - **Risks:** if the app grows into many screens, a framework may become useful.
 
 ### 25. Process images in the background
-- **Status:** chosen for the first version (2026-12-24)
+- **Status:** done (2026-12-24)
 - **Difficulty:** Medium. **Impact:** High.
 - **Now:** the mockup calculates on the same thread that draws the page. A large photo would freeze it.
 - **After:** a Web Worker (a background task in the browser) finds the edges once. Changing a wave setting only redraws the lines.
 - **Risks:** it adds some complexity, and old results must be ignored when settings change quickly.
 
 ### 26. Write our own edge detection
-- **Status:** chosen for the first version (2026-12-24)
+- **Status:** done (2026-12-24)
 - **Difficulty:** Medium. **Impact:** Medium.
 - **Now:** the popular Potrace packages (`potrace` and `esm-potrace-wasm`) use the GPL-2.0 license, which would place conditions on how the app is licensed. They also trace filled areas and not lines.
 - **After:** the app uses its own small implementation, as the mockup already did, with no extra dependency.
 - **Risks:** real photos will need tuning. `imagetracerjs` is an alternative with a free license.
 
 ### 27. Keep photos on the user's device
-- **Status:** chosen for the first version (2026-12-24)
+- **Status:** done (2026-12-24)
 - **Difficulty:** Easy. **Impact:** High.
 - **Now:** there is no app yet, so this can be decided from the start.
 - **After:** everything happens in the browser. There is no server, account or tracking, and the page says so clearly. A security rule in the page blocks connections to other sites.
 - **Risks:** features that need a server, such as a public gallery, would not be possible.
 
 ### 28. Automated tests
-- **Status:** chosen for the first version (2026-12-24)
+- **Status:** done (2026-12-24)
 - **Difficulty:** Medium. **Impact:** Medium.
 - **Now:** none of the older repositories has tests.
 - **After:** quick tests check the edges, waves and dots, and a few browser tests check uploading, changing settings and downloading.
 - **Risks:** comparing images pixel by pixel breaks easily, so tests should check the calculated lines.
 
 ### 29. Free hosting with automatic publishing
-- **Status:** chosen for the first version (2026-12-24)
+- **Status:** in progress. The automatic testing and publishing workflow is ready but switched off. It waits for the owner to approve the public GitHub repository.
 - **Difficulty:** Easy. **Impact:** High.
 - **Now:** the older projects must be downloaded and run by hand.
 - **After:** GitHub Pages hosts the app for free, and each approved change is tested and published automatically.
 - **Risks:** the repository must be public to use the free plan. Publishing needs the owner's approval first.
 
 ### 30. README, license and preview image
-- **Status:** chosen for the first version (2026-12-24)
+- **Status:** done (2026-12-24)
 - **Difficulty:** Easy. **Impact:** Medium.
 - **Now:** three older repositories have no README, and none has a license.
 - **After:** the new repository explains the idea with pictures, shows how to run it and how to add a filter, and has a license. Shared links show a preview image.
@@ -301,7 +301,7 @@ This file holds every idea for the project. Ideas are never deleted; only their 
 - **Risks:** it depends on the Fourier maths from idea 9 and on animation from idea 11. Images with many outlines would need a limit on how many arrows are shown.
 
 ### 35. Two crossing waves on each line, with adjustable shift
-- **Status:** chosen for the first version (2026-12-24)
+- **Status:** done (2026-12-24)
 - **Origin:** project owner.
 - **Difficulty:** Easy. **Impact:** High.
 - **Now:** the first mockup drew each line with a single wave.

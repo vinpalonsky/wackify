@@ -1,0 +1,25 @@
+{
+  "name": "wackify",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Redraw any picture with waves and dots, right in your browser",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:browser": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^24.19.5",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@fontsource-variable/shantell-sans": "^5.3.1"
+  }
+}

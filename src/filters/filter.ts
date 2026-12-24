@@ -1,0 +1,71 @@
+import type { Drawing } from '../engine/drawing.ts';
+import type { Picture } from '../engine/picture.ts';
+
+interface Shared {
+  label: string;
+  /** Hides the control while another setting makes it pointless. */
+  showWhen?: (settings: Settings) => boolean;
+  /** Places the control under "More options". */
+  more?: boolean;
+}
+
+export interface RangeControl extends Shared {
+  kind: 'range';
+  value: number;
+  min: number;
+  max: number;
+  step: number;
+  unit?: string;
+}
+export interface ColorControl extends Shared {
+  kind: 'color';
+  value: string;
+}
+export interface ToggleControl extends Shared {
+  kind: 'toggle';
+  value: boolean;
+}
+export interface ChoiceControl<K extends string = string> extends Shared {
+  kind: 'choice';
+  value: K;
+  options: Record<K, string>;
+}
+
+export type Control = RangeControl | ColorControl | ToggleControl | ChoiceControl;
+export type Settings = Record<string, number | string | boolean>;
+type Controls = Record<string, Control>;
+type SettingsOf<C extends Controls> = { [K in keyof C]: C[K]['value'] };
+
+export interface Filter<C extends Controls = Controls> {
+  id: string;
+  name: string;
+  controls: C;
+  draw(picture: Picture, settings: SettingsOf<C>): Drawing;
+}
+
+export const range = (
+  options: Omit<RangeControl, 'kind' | 'step'> & { step?: number },
+): RangeControl => ({ kind: 'range', step: 1, ...options });
+
+export const color = (options: Omit<ColorControl, 'kind'>): ColorControl => ({
+  kind: 'color',
+  ...options,
+});
+
+export const toggle = (options: Omit<ToggleControl, 'kind'>): ToggleControl => ({
+  kind: 'toggle',
+  ...options,
+});
+
+export const choice = <K extends string>(
+  options: Omit<ChoiceControl<K>, 'kind' | 'value'> & { value: NoInfer<K> },
+): ChoiceControl<K> => ({ kind: 'choice', ...options });
+
+/** Describes a filter. TypeScript works out the settings from the controls. */
+export const defineFilter = <C extends Controls>(filter: Filter<C>): Filter<C> => filter;
+
+export function defaultsOf<C extends Controls>(filter: Filter<C>): SettingsOf<C> {
+  return Object.fromEntries(
+    Object.entries(filter.controls).map(([key, control]) => [key, control.value]),
+  ) as SettingsOf<C>;
+}

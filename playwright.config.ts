@@ -1,0 +1,19 @@
+import { defineConfig, devices } from '@playwright/test';
+
+export default defineConfig({
+  testDir: 'tests',
+  testMatch: '*.spec.ts',
+  fullyParallel: true,
+  workers: 4,
+  reporter: 'list',
+  use: { baseURL: 'http://127.0.0.1:4173', channel: 'chrome' },
+  webServer: {
+    command: 'npm run build && npx vite preview --host 127.0.0.1 --port 4173 --strictPort',
+    url: 'http://127.0.0.1:4173',
+    reuseExistingServer: false,
+  },
+  projects: [
+    { name: 'computer', use: { ...devices['Desktop Chrome'], channel: 'chrome' } },
+    { name: 'phone', use: { ...devices['Pixel 7'], channel: 'chrome' } },
+  ],
+});
