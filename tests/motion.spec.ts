@@ -52,14 +52,41 @@ test('the direction only matters with two waves', async ({ page }) => {
   await expect(page.getByRole('group', { name: 'Direction' })).toBeHidden();
 });
 
-test('dots do not move, so there is no button for it', async ({ page }) => {
+test('dots move too, and changing the effect keeps everything moving', async ({ page }) => {
   await open(page);
   await startMoving(page);
   await page.getByRole('radio', { name: 'Dots' }).check({ force: true });
-  await expect(stop(page)).toBeHidden();
-  await expect(move(page)).toBeHidden();
-  await expect(page.getByRole('button', { name: 'Save PNG' })).toBeVisible();
-  await expect.poll(() => isMoving(page)).toBe(false);
+  await expect(stop(page)).toBeVisible({ timeout: 15_000 });
+  await expect.poll(() => isMoving(page)).toBe(true);
+  await page.getByRole('radio', { name: 'Pulse' }).check({ force: true });
+  await expect.poll(() => isMoving(page)).toBe(true);
+  await page.getByRole('radio', { name: 'Waves' }).check({ force: true });
+  await expect(page.getByRole('radio', { name: 'Same way' })).toBeAttached();
+  await expect.poll(() => isMoving(page)).toBe(true);
+});
+
+test('surprises and Back keep the movement', async ({ page }) => {
+  await open(page);
+  await startMoving(page);
+  for (const name of ['Surprise me', 'Surprise me', 'Surprise me', 'Back']) {
+    await page.getByRole('button', { name }).click();
+    await expect(stop(page)).toBeVisible({ timeout: 15_000 });
+    await expect.poll(() => isMoving(page)).toBe(true);
+  }
+});
+
+test('dots stop as they were, and can be saved as a GIF', async ({ page }) => {
+  await open(page);
+  await page.getByRole('radio', { name: 'Dots' }).check({ force: true });
+  await expect(page.getByRole('radio', { name: 'Drift' })).toBeHidden();
+  await page.waitForTimeout(400);
+  const still = await look(page);
+  await startMoving(page);
+  const gif = await save(page, 'Save GIF');
+  expect(gif.name).toBe('cat-dots.gif');
+  expect(gif.bytes.subarray(0, 6).toString()).toBe('GIF89a');
+  await stop(page).click();
+  expect(await look(page)).toBe(still);
 });
 
 async function save(page: Page, name: string) {
