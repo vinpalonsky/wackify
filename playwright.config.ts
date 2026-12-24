@@ -4,7 +4,8 @@ export default defineConfig({
   testDir: 'tests',
   testMatch: '*.spec.ts',
   fullyParallel: true,
-  workers: 4,
+  // Moving waves already use several processor cores in every test.
+  workers: process.env.CI ? 2 : 3,
   reporter: 'list',
   use: { baseURL: 'http://127.0.0.1:4173', channel: 'chrome', actionTimeout: 10_000 },
   webServer: {

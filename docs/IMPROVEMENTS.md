@@ -166,11 +166,12 @@ This file holds every idea for the project. Ideas are never deleted; only their 
 - **Risks:** very detailed SVG files can be heavy.
 
 ### 18. Ready-made styles and a "Surprise me" button
-- **Status:** proposed
+- **Status:** done (2026-12-24)
 - **Difficulty:** Easy. **Impact:** Medium.
 - **Now:** people would need to find good settings by themselves.
 - **After:** a few named styles set everything at once, a button picks a random attractive combination, and another returns to the starting settings.
 - **Risks:** random values need limits so the results always look good.
+- **Result:** each effect has five styles with previews. Surprise me picks a random look with waves or dots, and Reset returns the current effect to its starting settings. A Back button was added to the idea, so a look is not lost by pressing Surprise me once too often. The styles "Big loops" and "Lime print" were tried and left out: the first made photos hard to recognize, and the second was too similar to others.
 
 ### 19. Compare with the original
 - **Status:** proposed

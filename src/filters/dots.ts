@@ -36,7 +36,7 @@ export const dots = defineFilter({
   },
 
   styles: {
-    Newspaper: { ...inks('Pencil'), spacing: 8, angle: 45 },
+    'News print': { ...inks('Pencil'), spacing: 8, angle: 45 },
     'Pop art': { colors: 'photo', spacing: 14, size: 115, angle: 15 },
     Glow: { colors: 'photo', paper: '#1b1446', spacing: 10, size: 105 },
     Mosaic: { colors: 'photo', style: 'shade', shape: 'square', spacing: 16, size: 105, angle: 0 },

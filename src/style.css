@@ -206,6 +206,65 @@ header p {
   scrollbar-color: var(--plum-light) transparent;
   padding: calc(var(--step) * 1.5) calc(var(--step) * 3) calc(var(--step) * 3);
 }
+.styles {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--step);
+}
+.styles button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 0.25rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 0.8125rem;
+  line-height: 1.15;
+}
+.styles canvas {
+  width: 100%;
+  border-radius: 0.625rem;
+  outline: 2px solid var(--plum-light);
+}
+.styles button:hover canvas {
+  outline: 3px solid var(--marigold);
+}
+.styles [aria-pressed='true'] {
+  font-weight: 700;
+}
+.styles [aria-pressed='true'] canvas {
+  outline: 4px solid var(--peach);
+}
+.looks {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: var(--step);
+  margin: calc(var(--step) * 2) 0 calc(var(--step) * 3);
+}
+.looks button {
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border: 0;
+  border-radius: 99rem;
+  background: var(--plum-light);
+  font-weight: 700;
+}
+.looks button:hover {
+  background: var(--plum-soft);
+}
+.looks .surprise {
+  background: var(--tomato);
+  color: var(--plum);
+  font-size: 1.125rem;
+}
+.looks .surprise:hover {
+  background: var(--peach);
+}
+.looks [aria-disabled='true'] {
+  opacity: 0.5;
+  cursor: default;
+}
 .group {
   display: grid;
   gap: calc(var(--step) * 2);

@@ -13,6 +13,7 @@ Wackify redraws any picture with waves or dots. It finds the edges of the shapes
 ## What you can do
 
 - Choose, drop or paste a picture, or try a sample. The result appears by itself and follows every change.
+- **Styles:** pick one of five ready-made looks for each effect, or press Surprise me for a random one. Back returns to the look before it, and Reset to the starting settings.
 - **Waves:** change the detail, frequency, height and thickness. Use one or two waves, shift them against each other, and fill the shapes with more waves.
 - **Movement:** press Move and the waves travel along the edges, together or in opposite ways. Save them as a video of about 3 seconds or as a GIF that repeats without a jump.
 - **Dots:** darker areas get bigger or stronger dots. Change the spacing, size, angle and shape.
@@ -80,6 +81,8 @@ export const filters: Filter[] = [waves, dots, stripes];
 ```
 
 To make a filter move, add a `speed` setting and a `moment` function. It gets the settings and a number from 0 to 1, and returns the settings at that point of the loop. The page then shows the Move button. `src/filters/waves.ts` has an example. Settings with `motion: true` appear only while the drawing moves.
+
+Two more parts are optional. `styles` lists ready-made looks by name, and the page draws a preview of each. `surprise` returns random settings for the Surprise me button; keep its limits narrow, so every result looks good.
 
 There are four kinds of setting: `range`, `color`, `toggle` and `choice`. Any of them can use `more: true` to go under "More options", or `showWhen` to appear only when it makes sense. The colors in `colorControls` work with the palettes and carry over between filters. To also offer the colors of the picture, add `colors: colorControls.colors` and use `colorAt` when it is `'photo'`.
 

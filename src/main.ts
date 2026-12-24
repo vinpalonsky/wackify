@@ -2,8 +2,10 @@ import '@fontsource-variable/shantell-sans/bnce.css';
 import type { Drawing } from './engine/drawing.ts';
 import { paint } from './engine/paint.ts';
 import { Renderer } from './engine/renderer.ts';
-import { defaultsOf, type Settings } from './filters/filter.ts';
+import { defaultsOf, type Filter, type Settings } from './filters/filter.ts';
 import { filterById, filters } from './filters/index.ts';
+import { styleSettings, surprise } from './filters/looks.ts';
+import { Luck } from './filters/luck.ts';
 import catUrl from './samples/cat.svg?url';
 import lighthouseUrl from './samples/lighthouse.jpg?url';
 import macawUrl from './samples/macaw.jpg?url';
@@ -11,6 +13,7 @@ import { loadPicture } from './ui/load.ts';
 import { logoPicture, logoSettings, paintLogo } from './ui/logo.ts';
 import { buildPanel, choiceField } from './ui/panel.ts';
 import { Mover, type Motion } from './ui/mover.ts';
+import { buildStyles } from './ui/styles.ts';
 import { fileNameFor, saveGif, savePng, saveSvg, saveVideo, videoFormat } from './ui/save.ts';
 
 const samples = [
@@ -37,7 +40,8 @@ const settings: Record<string, Settings> = Object.fromEntries(
 let current = filters[0].id;
 let pictureName = 'picture';
 let drawing: Drawing | null = null;
-let showSettings: ReturnType<typeof buildPanel>;
+let showPanel: ReturnType<typeof buildPanel>;
+let showStyles: ReturnType<typeof buildStyles>;
 
 const newWorker = () =>
   new Worker(new URL('./engine/worker.ts', import.meta.url), { type: 'module' });
@@ -74,6 +78,11 @@ const mover = new Mover({
   error: () => tell('This drawing could not move. Change a setting to try again.'),
 });
 
+function showSettings() {
+  showPanel(settings[current], mover.motion !== 'still');
+  showStyles(settings[current]);
+}
+
 function showMotion(motion: Motion) {
   moveButton.dataset.motion = motion;
   moveButton.querySelector('span')!.textContent = LABELS[motion];
@@ -84,7 +93,7 @@ function showMotion(motion: Motion) {
     button.disabled = motion !== 'moving';
   }
   if (!videoFormat()) motionButtons[0].hidden = true;
-  showSettings(settings[current], motion !== 'still');
+  showSettings();
 }
 
 function tell(message: string) {
@@ -101,7 +110,7 @@ function change(changes: Settings) {
     for (const [id, values] of Object.entries(settings))
       if (key in values && (id === current || SHARED.includes(key))) values[key] = value;
   }
-  showSettings(settings[current], mover.motion !== 'still');
+  showSettings();
   // The speed changes how the frames are played, not the frames.
   if (Object.keys(changes).join() === 'speed') return;
   redraw();
@@ -112,9 +121,32 @@ function useFilter(id: string) {
   current = id;
   const filter = filterById(id);
   artwork.setAttribute('aria-label', `Your picture drawn with ${filter.name.toLowerCase()}`);
-  showSettings = buildPanel(find('settings'), filter, change);
+  showPanel = buildPanel(find('settings'), filter, change);
+  showStyles = buildStyles(find('styles'), filter, (name) =>
+    useLook(filter, styleSettings(filter, name)),
+  );
   moveButton.hidden = !filter.moment;
   mover.stop();
+}
+
+/** The looks before each style, surprise or reset, for the Back button. */
+const earlier: { effect: string; settings: typeof settings }[] = [];
+const backButton = find<HTMLButtonElement>('back');
+
+function useLook(filter: Filter, look: Settings) {
+  earlier.push({ effect: current, settings: structuredClone(settings) });
+  backButton.setAttribute('aria-disabled', 'false');
+  if (filter.id !== current) switchTo(filter.id);
+  change(look);
+}
+
+function goBack() {
+  const before = earlier.pop();
+  if (!before) return;
+  backButton.setAttribute('aria-disabled', String(!earlier.length));
+  Object.assign(settings, before.settings);
+  if (before.effect !== current) switchTo(before.effect);
+  change({});
 }
 
 let newest = 0;
@@ -187,8 +219,23 @@ const effects = choiceField(
     redraw();
   },
 );
+function switchTo(id: string) {
+  useFilter(id);
+  effects.show(id);
+}
 effects.show(current);
 find('effects').append(effects.root);
+
+const luck = new Luck();
+find('surprise').addEventListener('click', () => {
+  const { filter, settings: look } = surprise(filters, luck);
+  useLook(filter, look);
+});
+find('reset').addEventListener('click', () => {
+  const filter = filterById(current);
+  useLook(filter, defaultsOf(filter));
+});
+backButton.addEventListener('click', goBack);
 
 const outputName = () => `${pictureName}-${current}`;
 /** Runs one way of saving at a time, and shows on its button that it is busy. */
