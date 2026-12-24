@@ -43,12 +43,11 @@ export interface Filter<C extends Controls = Controls> {
   id: string;
   name: string;
   controls: C;
-  draw(picture: Picture, settings: SettingsOf<C>): Drawing;
   /**
-   * Makes the drawing move: returns the settings at a moment of the loop, from 0 to 1.
-   * Both ends must look the same. Needs a "speed" control. Filters without it stay still.
+   * Draws the picture. While it moves, "turn" is the moment of the loop, from 0 to 1, and both
+   * ends must look the same. Only filters with a "speed" control move.
    */
-  moment?(settings: SettingsOf<C>, turn: number): SettingsOf<C>;
+  draw(picture: Picture, settings: SettingsOf<C>, turn?: number): Drawing;
   /** Ready-made looks by name. Settings that are left out get their starting value. */
   styles?: Record<string, Partial<SettingsOf<C>>>;
   /** Random settings for "Surprise me", within limits that always look good. */
@@ -75,6 +74,8 @@ export const choice = <K extends string>(
 
 /** Describes a filter. TypeScript works out the settings from the controls. */
 export const defineFilter = <C extends Controls>(filter: Filter<C>): Filter<C> => filter;
+
+export const canMove = (filter: Filter) => 'speed' in filter.controls;
 
 export function defaultsOf<C extends Controls>(filter: Filter<C>): SettingsOf<C> {
   return Object.fromEntries(

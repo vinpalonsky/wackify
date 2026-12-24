@@ -4,6 +4,10 @@ import { choice, defineFilter, range } from './filter.ts';
 
 const short = (n: number) => Math.round(n * 10) / 10;
 
+/** The ripple of "Pulse": how much the dots grow and shrink, and the distance between crests. */
+const PULSE = 0.28;
+const RIPPLE = 260;
+
 const shapes = {
   circle: (x: number, y: number, r: number) =>
     `M${short(x - r)} ${short(y)}a${short(r)} ${short(r)} 0 1 0 ${short(r * 2)} 0a${short(r)} ${short(r)} 0 1 0 ${short(-r * 2)} 0Z`,
@@ -19,6 +23,13 @@ export const dots = defineFilter({
   id: 'dots',
   name: 'Dots',
   controls: {
+    speed: range({ label: 'Speed', min: 1, max: 10, value: 3, motion: true }),
+    motion: choice({
+      label: 'Movement',
+      value: 'drift',
+      options: { drift: 'Drift', pulse: 'Pulse' },
+      motion: true,
+    }),
     style: choice({
       label: 'Darker areas get',
       value: 'size',
@@ -56,22 +67,27 @@ export const dots = defineFilter({
     };
   },
 
-  draw(picture, s) {
+  draw(picture, s, turn) {
     const { width, height } = picture;
     const groups = new PathsByColor();
     const darkPaper = isDark(s.paper);
     const biggest = s.spacing * 0.6 * (s.size / 100);
-    const turn = (s.angle * Math.PI) / 180;
-    const cos = Math.cos(turn);
-    const sin = Math.sin(turn);
-    // The grid must reach the corners after turning around the center.
-    const reach = Math.ceil(Math.hypot(width, height) / 2 / s.spacing) + 1;
+    const angle = (s.angle * Math.PI) / 180;
+    const cos = Math.cos(angle);
+    const sin = Math.sin(angle);
+    // Moving the grid by one whole space makes it look the same again.
+    const drift = s.motion === 'drift' ? (turn ?? 0) : 0;
+    const pulse = s.motion === 'pulse' ? turn : undefined;
+    // The grid must reach the corners after turning around the center and drifting.
+    const reach = Math.ceil(Math.hypot(width, height) / 2 / s.spacing) + 2;
+    // Diamonds and pulsing dots stick out farther than a circle.
+    const margin = biggest * 1.6;
 
     for (let row = -reach; row <= reach; row++) {
       for (let column = -reach; column <= reach; column++) {
-        const x = width / 2 + (column * cos - row * sin) * s.spacing;
-        const y = height / 2 + (column * sin + row * cos) * s.spacing;
-        if (x < -biggest || y < -biggest || x > width + biggest || y > height + biggest) continue;
+        const x = width / 2 + ((column + drift) * cos - row * sin) * s.spacing;
+        const y = height / 2 + ((column + drift) * sin + row * cos) * s.spacing;
+        if (x < -margin || y < -margin || x > width + margin || y > height + margin) continue;
 
         const dark = darknessAt(picture, x, y);
         const tone = darkPaper ? 1 - dark : dark;
@@ -80,7 +96,11 @@ export const dots = defineFilter({
         const own = s.colors === 'photo' ? colorAt(picture, x, y) : s.ink;
         const sized = s.style === 'size';
         // The square root makes the inked area, not the radius, follow the darkness.
-        const radius = sized ? biggest * Math.sqrt(tone) : biggest * 0.75;
+        let radius = sized ? biggest * Math.sqrt(tone) : biggest * 0.75;
+        if (pulse !== undefined) {
+          const away = Math.hypot(x - width / 2, y - height / 2) / RIPPLE;
+          radius *= 1 + PULSE * Math.sin(2 * Math.PI * (away - pulse));
+        }
         if (radius < 0.3) continue;
         const shade = Math.round(tone * 12) / 12;
         groups.add(sized ? own : mixColors(s.paper, own, shade), shapes[s.shape](x, y, radius));

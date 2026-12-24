@@ -73,4 +73,64 @@ describe('dots', () => {
   test('a white picture gives no dots', () => {
     expect(dots.draw(paint(50, 50, () => WHITE), settings).paths).toEqual([]);
   });
+
+  describe('moving', () => {
+    const grey = paint(200, 100, () => [120, 120, 120]);
+    const at = (motion: 'drift' | 'pulse', turn?: number, extra = {}) =>
+      readDots(dots.draw(grey, { ...settings, motion, ...extra }, turn))
+        .map(({ x, y, r }) => ({ x, y, r }))
+        .sort((a, b) => a.y - b.y || a.x - b.x);
+    /** The farthest any dot is from the closest dot of the other drawing, sizes included. */
+    const gap = (one: ReturnType<typeof at>, two: ReturnType<typeof at>) =>
+      Math.max(
+        ...one.map((a) =>
+          Math.min(...two.map((b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y) + Math.abs(a.r - b.r))),
+        ),
+      );
+
+    test.each(['drift', 'pulse'] as const)('%s: the loop ends where it started', (motion) => {
+      for (const angle of [0, 30]) {
+        expect(gap(at(motion, 0, { angle }), at(motion, 1, { angle }))).toBeLessThan(0.35);
+        expect(gap(at(motion, 1, { angle }), at(motion, 0, { angle }))).toBeLessThan(0.35);
+        expect(gap(at(motion, 0, { angle }), at(motion, 0.5, { angle }))).toBeGreaterThan(0.5);
+      }
+    });
+
+    test('drift starts as the still drawing and moves the dots along the grid', () => {
+      expect(at('drift', 0)).toEqual(at('drift'));
+      const inside = (dot: { x: number }) => dot.x > 20 && dot.x < 180;
+      const halfway = at('drift', 0.5).filter(inside);
+      const moved = at('drift').map((dot) => ({ ...dot, x: dot.x + 5 }));
+      expect(gap(halfway, moved)).toBeLessThan(0.35);
+    });
+
+    test('drift keeps the picture in place', () => {
+      for (const turn of [0.3, 0.6, 0.9]) {
+        const found = readDots(dots.draw(square(), { ...settings, motion: 'drift' }, turn));
+        expect(found.filter((dot) => !inBox(dot.x, dot.y, 24, 24, 76, 76))).toEqual([]);
+        expect(found.filter(middle).length).toBeGreaterThan(4);
+      }
+    });
+
+    test('drift never leaves an empty border', () => {
+      const black = paint(200, 100, () => [0, 0, 0]);
+      for (const angle of [0, 45, 90])
+        for (const turn of [0, 0.5, 0.95]) {
+          const found = readDots(dots.draw(black, { ...settings, angle }, turn));
+          for (const [cx, cy] of [[0, 0], [200, 0], [0, 100], [200, 100], [0, 50], [200, 50]])
+            expect(found.some((dot) => Math.hypot(dot.x - cx, dot.y - cy) < 12)).toBe(true);
+        }
+    });
+
+    test('pulse changes the sizes gently and keeps every dot in place', () => {
+      const still = at('pulse');
+      const moving = at('pulse', 0.3);
+      expect(moving).toHaveLength(still.length);
+      const change = moving.map((dot, i) => dot.r / still[i].r);
+      expect(Math.max(...moving.map((dot, i) => Math.abs(dot.x - still[i].x)))).toBeLessThan(0.21);
+      expect(Math.min(...change)).toBeGreaterThan(0.65);
+      expect(Math.max(...change)).toBeLessThan(1.35);
+      expect(Math.max(...change) - Math.min(...change)).toBeGreaterThan(0.2);
+    });
+  });
 });
