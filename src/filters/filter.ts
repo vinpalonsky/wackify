@@ -1,5 +1,6 @@
 import type { Drawing } from '../engine/drawing.ts';
 import type { Picture } from '../engine/picture.ts';
+import type { Luck } from './luck.ts';
 
 interface Shared {
   label: string;
@@ -48,6 +49,10 @@ export interface Filter<C extends Controls = Controls> {
    * Both ends must look the same. Needs a "speed" control. Filters without it stay still.
    */
   moment?(settings: SettingsOf<C>, turn: number): SettingsOf<C>;
+  /** Ready-made looks by name. Settings that are left out get their starting value. */
+  styles?: Record<string, Partial<SettingsOf<C>>>;
+  /** Random settings for "Surprise me", within limits that always look good. */
+  surprise?(luck: Luck): Partial<SettingsOf<C>>;
 }
 
 export const range = (
