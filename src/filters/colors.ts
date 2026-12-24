@@ -61,3 +61,11 @@ export class PathsByColor {
     return [...this.parts].map(([fill, parts]) => ({ d: parts.join(''), fill }));
   }
 }
+
+/** A color between two others. An amount of 0 gives the first and 1 the second. */
+export function mixColors(from: string, to: string, amount: number): string {
+  const a = channels(from);
+  const b = channels(to);
+  const mixed = a.map((value, i) => Math.round(value + (b[i] - value) * amount));
+  return '#' + mixed.map((value) => value.toString(16).padStart(2, '0')).join('');
+}
