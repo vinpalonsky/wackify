@@ -246,7 +246,7 @@ This file holds every idea for the project. Ideas are never deleted; only their 
 - **Risks:** comparing images pixel by pixel breaks easily, so tests should check the calculated lines.
 
 ### 29. Free hosting with automatic publishing
-- **Status:** in progress. The automatic testing and publishing workflow is ready but switched off. It waits for the owner to approve the public GitHub repository.
+- **Status:** done (2026-12-24). The site is at https://vinpalonsky.github.io/wackify/.
 - **Difficulty:** Easy. **Impact:** High.
 - **Now:** the older projects must be downloaded and run by hand.
 - **After:** GitHub Pages hosts the app for free, and each approved change is tested and published automatically.

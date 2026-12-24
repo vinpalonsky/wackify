@@ -2,6 +2,8 @@
 
 Wackify redraws any picture with waves or dots. It finds the edges of the shapes and draws each one with two waves that cross each other.
 
+**Try it: [vinpalonsky.github.io/wackify](https://vinpalonsky.github.io/wackify/)**
+
 ![The Wackify page showing a macaw drawn with colored waves](docs/images/app.jpg)
 
 | Crossing waves | Filled with waves | Dots |
@@ -89,10 +91,9 @@ It is built with TypeScript and Vite, without a user interface framework.
 
 ## Publishing
 
-The workflow in `.github/workflows/publish.yml` tests every change. It can also publish to GitHub Pages, but that part is off. To turn it on:
+Every change to `main` is tested and then published to GitHub Pages by `.github/workflows/publish.yml`. If a test fails, the site keeps its previous version.
 
-1. In the repository settings, under Pages, choose "GitHub Actions" as the source.
-2. Under Secrets and variables, Actions, Variables, add `PUBLISH` with the value `true`.
+To pause publishing, change the repository variable `PUBLISH` to anything other than `true` (Settings, Secrets and variables, Actions, Variables). A copy of this repository needs that variable, and "GitHub Actions" chosen as the source under Settings, Pages. The preview image address in `index.html` must also match the new site.
 
 ## Credits
 

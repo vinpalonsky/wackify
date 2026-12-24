@@ -1,5 +1,5 @@
-# Tests every change. Publishing to GitHub Pages stays off until the repository
-# variable PUBLISH is set to "true" (Settings > Secrets and variables > Actions > Variables).
+# Tests every change and publishes main to GitHub Pages while the repository
+# variable PUBLISH is "true" (Settings > Secrets and variables > Actions > Variables).
 name: Test and publish
 
 on:
