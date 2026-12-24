@@ -20,6 +20,8 @@ const samples = [
 /** Colors carry over from one effect to the next. */
 const SHARED = ['colors', 'ink', 'ink2', 'paper'];
 
+const NOTHING = 'Nothing to draw here. Try more detail, other colors or another picture.';
+
 const find = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const artwork = find<HTMLCanvasElement>('artwork');
 const logo = find<HTMLCanvasElement>('logo');
@@ -44,6 +46,8 @@ const renderer = new Renderer(
     paint(result, artwork, 2);
     artwork.dataset.ready = 'true';
     for (const button of saveButtons) button.disabled = false;
+    if (!result.paths.length) tell(NOTHING);
+    else if (problem.textContent === NOTHING) tell('');
   },
   () => tell('This drawing did not work out. Change a setting to try again.'),
 );

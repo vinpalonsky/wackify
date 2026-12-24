@@ -8,7 +8,7 @@ export const colorControls = {
     value: 'ink',
     options: { ink: 'My inks', photo: 'Picture colors' },
   }),
-  ink: color({ label: 'Ink', value: '#2438d6', showWhen: (s) => s.colors === 'ink' }),
+  ink: color({ label: 'Ink', value: '#2438d6', showWhen: (s) => s.colors !== 'photo' }),
   paper: color({ label: 'Paper', value: '#ffffff' }),
 };
 

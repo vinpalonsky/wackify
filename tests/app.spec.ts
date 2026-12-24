@@ -157,3 +157,14 @@ test('fits the screen, and the artwork stays in view while changing settings', a
   await page.getByLabel('Paper').scrollIntoViewIfNeeded();
   await expect(artwork(page)).toBeInViewport({ ratio: 0.6 });
 });
+
+test('explains what to do when there is nothing to draw', async ({ page }) => {
+  await open(page);
+  const blank = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 9"/>';
+  await page
+    .getByLabel('Choose a picture')
+    .setInputFiles({ name: 'blank.svg', mimeType: 'image/svg+xml', buffer: Buffer.from(blank) });
+  await expect(page.getByRole('alert')).toContainText('Nothing to draw');
+  await page.getByRole('button', { name: /cat/i }).click();
+  await expect(page.getByRole('alert')).toBeEmpty();
+});

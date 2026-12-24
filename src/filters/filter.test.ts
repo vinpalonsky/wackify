@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'vitest';
+import { colorControls } from './colors.ts';
 import { choice, color, defaultsOf, defineFilter, range, toggle } from './filter.ts';
 
 const filter = defineFilter({
@@ -26,4 +27,9 @@ describe('defineFilter', () => {
   test('ranges move in whole steps unless told otherwise', () => {
     expect(filter.controls.size.step).toBe(1);
   });
+});
+
+test('a filter can use the shared ink without offering picture colors', () => {
+  expect(colorControls.ink.showWhen?.({ ink: '#000000' })).toBe(true);
+  expect(colorControls.ink.showWhen?.({ colors: 'photo' })).toBe(false);
 });

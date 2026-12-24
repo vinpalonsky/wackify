@@ -1,0 +1,104 @@
+# Wackify
+
+Wackify redraws any picture with waves or dots. It finds the edges of the shapes and draws each one with two waves that cross each other.
+
+![The Wackify page showing a macaw drawn with colored waves](docs/images/app.jpg)
+
+| Crossing waves | Filled with waves | Dots |
+| --- | --- | --- |
+| ![A cat drawn with crossing waves](docs/images/waves.jpg) | ![The same cat filled with rows of waves on dark paper](docs/images/filled.jpg) | ![The same cat drawn with pink dots](docs/images/dots.jpg) |
+
+## What you can do
+
+- Choose, drop or paste a picture, or try a sample. The result appears by itself and follows every change.
+- **Waves:** change the detail, frequency, height and thickness. Use one or two waves, shift them against each other, and fill the shapes with more waves.
+- **Dots:** darker areas get bigger or stronger dots. Change the spacing, size, angle and shape.
+- **Colors:** pick a palette, choose your own inks and paper, or use the colors of the picture.
+- Save a PNG (a normal image, 3200 pixels on its long side) or an SVG (stays sharp at any size).
+
+Pictures never leave your device: there is no server, and the published page is not allowed to connect to other sites.
+
+## Run it on your computer
+
+You need [Node.js](https://nodejs.org) 24 or newer.
+
+```bash
+npm install
+npm run dev
+```
+
+Then open the address it prints.
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Runs the app and reloads it when a file changes |
+| `npm test` | Tests the calculations |
+| `npm run test:browser` | Builds the app and tests it in Google Chrome, at computer and phone sizes |
+| `npm run build` | Creates the files to publish in `dist/` |
+
+## Add a filter
+
+A filter is one file in `src/filters/`. It lists its settings and turns a picture into SVG paths. The app builds the sliders, saves the files and draws the result.
+
+```ts
+// src/filters/stripes.ts
+import { darknessAt } from '../engine/picture.ts';
+import { colorControls } from './colors.ts';
+import { defineFilter, range } from './filter.ts';
+
+export const stripes = defineFilter({
+  id: 'stripes',
+  name: 'Stripes',
+  controls: {
+    spacing: range({ label: 'Space between stripes', min: 4, max: 40, value: 12 }),
+    ink: colorControls.ink,
+    paper: colorControls.paper,
+  },
+  draw(picture, settings) {
+    const { width, height } = picture;
+    let d = '';
+    for (let y = 0; y < height; y += settings.spacing)
+      for (let x = 0; x < width; x += 4)
+        if (darknessAt(picture, x, y) > 0.5) d += `M${x} ${y}h4`;
+    return {
+      width,
+      height,
+      background: settings.paper,
+      paths: d ? [{ d, stroke: settings.ink, width: 3 }] : [],
+    };
+  },
+});
+```
+
+Then add it to the list in `src/filters/index.ts`:
+
+```ts
+export const filters: Filter[] = [waves, dots, stripes];
+```
+
+There are four kinds of setting: `range`, `color`, `toggle` and `choice`. Any of them can use `more: true` to go under "More options", or `showWhen` to appear only when it makes sense. The colors in `colorControls` work with the palettes and carry over between filters. To also offer the colors of the picture, add `colors: colorControls.colors` and use `colorAt` when it is `'photo'`.
+
+## How it works
+
+1. `src/ui/load.ts` opens the picture and resizes it to 800 pixels on its long side.
+2. `src/engine/worker.ts` runs the filter in the background, so the page never freezes. `renderer.ts` skips outdated settings while you drag a slider.
+3. `src/engine/edges.ts` finds where the color changes and joins those pixels into smooth lines. `wave.ts` bends the lines into waves.
+4. The filter returns a list of SVG paths. The screen, the PNG and the SVG are all made from that same list.
+
+It is built with TypeScript and Vite, without a user interface framework.
+
+## Publishing
+
+The workflow in `.github/workflows/publish.yml` tests every change. It can also publish to GitHub Pages, but that part is off. To turn it on:
+
+1. In the repository settings, under Pages, choose "GitHub Actions" as the source.
+2. Under Secrets and variables, Actions, Variables, add `PUBLISH` with the value `true`.
+
+## Credits
+
+- Macaw: [photo by Jebulon](https://commons.wikimedia.org/wiki/File:Ara_ararauna_portrait_Rhodes.jpg), CC0.
+- Lighthouse: [photo by Alex Chan](https://commons.wikimedia.org/wiki/File:Happisburgh_Lighthouse_up_close.jpg), CC0.
+- Typeface: [Shantell Sans](https://github.com/arrowtype/shantell-sans), SIL Open Font License.
+- The idea grew out of [fourier-series-drawings](https://github.com/vinpalonsky/fourier-series-drawings).
+
+Ideas for the future are in [docs/IMPROVEMENTS.md](docs/IMPROVEMENTS.md). The code uses the [MIT license](LICENSE).

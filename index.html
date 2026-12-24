@@ -8,6 +8,10 @@
       name="description"
       content="Redraw any picture with crossing waves or dots. Free, and your picture never leaves your device."
     />
+    <meta property="og:title" content="Wackify" />
+    <meta property="og:description" content="Redraw any picture with waves and dots." />
+    <meta property="og:image" content="https://vinpalonsky.github.io/wackify/preview.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#ffc629" />
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/src/style.css" />
@@ -32,19 +36,19 @@
         <div id="samples" class="samples" role="group" aria-label="Samples"></div>
         <p class="hint">
           <span class="needs-mouse">You can also drop or paste one.</span>
-          It stays on your device.
+          Your picture stays on your device.
         </p>
         <p id="problem" class="problem" role="alert"></p>
       </section>
 
-      <form class="panel" aria-label="Effect settings">
+      <section class="panel" aria-label="Effect settings">
         <div id="effects" class="effects"></div>
         <div id="settings" class="settings"></div>
         <div class="save">
           <button id="save-png" type="button">Save PNG</button>
           <button id="save-svg" type="button">Save SVG</button>
         </div>
-      </form>
+      </section>
     </main>
 
     <div id="drop" class="drop" hidden>Drop it here</div>
