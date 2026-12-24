@@ -4,9 +4,9 @@ import { choice, color } from './filter.ts';
 /** Color settings shared by every filter, so a palette can fill them all at once. */
 export const colorControls = {
   colors: choice({
-    label: 'Colors',
+    label: 'Where colors come from',
     value: 'ink',
-    options: { ink: 'My inks', photo: 'From the picture' },
+    options: { ink: 'My inks', photo: 'Picture colors' },
   }),
   ink: color({ label: 'Ink', value: '#2438d6', showWhen: (s) => s.colors === 'ink' }),
   paper: color({ label: 'Paper', value: '#ffffff' }),

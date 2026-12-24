@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Wackify: turn pictures into waves and dots</title>
+    <meta
+      name="description"
+      content="Redraw any picture with crossing waves or dots. Free, and your picture never leaves your device."
+    />
+    <meta name="theme-color" content="#ffc629" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/style.css" />
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <header>
+      <h1><canvas id="logo" aria-hidden="true"></canvas><span class="unseen" translate="no">Wackify</span></h1>
+      <p>Any picture, redrawn with waves and dots.</p>
+    </header>
+
+    <main>
+      <div class="stage">
+        <canvas id="artwork" role="img" aria-label="Your picture drawn with waves"></canvas>
+      </div>
+
+      <section class="intake" aria-label="Picture">
+        <label class="choose">
+          <input id="file" class="unseen" type="file" accept="image/*" />
+          Choose a picture
+        </label>
+        <div id="samples" class="samples" role="group" aria-label="Samples"></div>
+        <p class="hint">
+          <span class="needs-mouse">You can also drop or paste one.</span>
+          It stays on your device.
+        </p>
+        <p id="problem" class="problem" role="alert"></p>
+      </section>
+
+      <form class="panel" aria-label="Effect settings">
+        <div id="effects" class="effects"></div>
+        <div id="settings" class="settings"></div>
+        <div class="save">
+          <button id="save-png" type="button">Save PNG</button>
+          <button id="save-svg" type="button">Save SVG</button>
+        </div>
+      </form>
+    </main>
+
+    <div id="drop" class="drop" hidden>Drop it here</div>
+  </body>
+</html>

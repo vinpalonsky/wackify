@@ -27,12 +27,14 @@ export const waves = defineFilter({
       showWhen: (s) => s.double === true,
     }),
     fill: toggle({ label: 'Fill shapes with waves', value: false }),
-    ...colorControls,
+    colors: colorControls.colors,
+    ink: colorControls.ink,
     ink2: color({
       label: 'Second ink',
       value: '#ff4a3d',
       showWhen: (s) => s.colors === 'ink' && s.double === true,
     }),
+    paper: colorControls.paper,
     slide: range({
       label: 'Slide along the line',
       min: 0,

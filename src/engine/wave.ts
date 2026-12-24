@@ -17,6 +17,7 @@ export function waveAlong({ points, closed }: Edge, { length, height, shift }: W
   const waves = closed ? Math.max(2, Math.round(last / length)) : last / length;
   const steps = Math.ceil(last / Math.min(2, Math.max(0.5, length / 14)));
   const start = (shift * Math.PI) / 180;
+  const reach = Math.min(12, Math.max(4, length / 3));
   const calm = Math.min(length, last / 2);
   const wave: number[] = [];
 
@@ -32,7 +33,6 @@ export function waveAlong({ points, closed }: Edge, { length, height, shift }: W
     const y = at(position, 1);
     // Measuring the direction over a few pixels makes the wave shrink at sharp corners,
     // which avoids small knots there.
-    const reach = 4;
     const from = closed ? position - reach : Math.max(0, position - reach);
     const to = closed ? position + reach : Math.min(last, position + reach);
     const normalX = (at(from, 1) - at(to, 1)) / (to - from);
