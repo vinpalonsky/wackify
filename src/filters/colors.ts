@@ -1,0 +1,63 @@
+import type { DrawingPath } from '../engine/drawing.ts';
+import { choice, color } from './filter.ts';
+
+/** Color settings shared by every filter, so a palette can fill them all at once. */
+export const colorControls = {
+  colors: choice({
+    label: 'Colors',
+    value: 'ink',
+    options: { ink: 'My inks', photo: 'From the picture' },
+  }),
+  ink: color({ label: 'Ink', value: '#2438d6', showWhen: (s) => s.colors === 'ink' }),
+  paper: color({ label: 'Paper', value: '#ffffff' }),
+};
+
+export interface Palette {
+  name: string;
+  ink: string;
+  ink2: string;
+  paper: string;
+}
+
+export const palettes: Palette[] = [
+  { name: 'Two pens', ink: '#2438d6', ink2: '#ff4a3d', paper: '#ffffff' },
+  { name: 'Night swim', ink: '#5ee0d0', ink2: '#ff8fc0', paper: '#1b1446' },
+  { name: 'Limeade', ink: '#0f6b4f', ink2: '#f08a00', paper: '#e4f56b' },
+  { name: 'Bubblegum', ink: '#c2185b', ink2: '#5b2be0', paper: '#ffd3e4' },
+  { name: 'Pencil', ink: '#33333a', ink2: '#8a8a96', paper: '#ffffff' },
+  { name: 'Lava', ink: '#ffb52e', ink2: '#ff5a36', paper: '#4a0d1f' },
+];
+
+const channels = (hex: string) =>
+  [1, 3, 5].map((start) => parseInt(hex.slice(start, start + 2), 16));
+
+export function isDark(hex: string): boolean {
+  const [r, g, b] = channels(hex);
+  return 0.299 * r + 0.587 * g + 0.114 * b < 110;
+}
+
+/** How different two colors are, from 0 to about 440. */
+export function difference(one: string, two: string): number {
+  const a = channels(one);
+  const b = channels(two);
+  return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+}
+
+/** Collects many small paths into one path per color, which keeps drawings light. */
+export class PathsByColor {
+  private readonly parts = new Map<string, string[]>();
+
+  add(color: string, d: string) {
+    const parts = this.parts.get(color);
+    if (parts) parts.push(d);
+    else this.parts.set(color, [d]);
+  }
+
+  strokes(width: number): DrawingPath[] {
+    return [...this.parts].map(([stroke, parts]) => ({ d: parts.join(''), stroke, width }));
+  }
+
+  fills(): DrawingPath[] {
+    return [...this.parts].map(([fill, parts]) => ({ d: parts.join(''), fill }));
+  }
+}

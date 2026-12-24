@@ -50,7 +50,7 @@ function findRidges({ width, height, data }: Picture, passes: number): Float32Ar
         const down = i + width;
         const dx = v[up + 1] + 2 * v[i + 1] + v[down + 1] - v[up - 1] - 2 * v[i - 1] - v[down - 1];
         const dy = v[down - 1] + 2 * v[down] + v[down + 1] - v[up - 1] - 2 * v[up] - v[up + 1];
-        const total = Math.hypot(dx, dy) * scale;
+        const total = Math.sqrt(dx * dx + dy * dy) * scale;
         if (total > change[i]) {
           change[i] = total;
           slopeX[i] = dx;

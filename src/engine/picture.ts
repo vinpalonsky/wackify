@@ -11,6 +11,33 @@ function pixelIndex({ width, height }: Picture, x: number, y: number): number {
   return clamp(Math.round(y), 0, height - 1) * width + clamp(Math.round(x), 0, width - 1);
 }
 
+function blurRows(from: Float32Array, to: Float32Array, width: number, height: number) {
+  for (let y = 0; y < height; y++) {
+    const start = y * width;
+    const end = start + width - 1;
+    for (let i = start; i <= end; i++) {
+      const inside = i > start + 1 && i < end - 1;
+      const a = inside ? i - 2 : Math.max(start, i - 2);
+      const b = inside ? i - 1 : Math.max(start, i - 1);
+      const c = inside ? i + 1 : Math.min(end, i + 1);
+      const d = inside ? i + 2 : Math.min(end, i + 2);
+      to[i] = (from[a] + 4 * (from[b] + from[c]) + 6 * from[i] + from[d]) / 16;
+    }
+  }
+}
+
+function blurColumns(from: Float32Array, to: Float32Array, width: number, height: number) {
+  for (let y = 0; y < height; y++) {
+    const row = y * width;
+    const a = Math.max(0, y - 2) * width - row;
+    const b = Math.max(0, y - 1) * width - row;
+    const c = Math.min(height - 1, y + 1) * width - row;
+    const d = Math.min(height - 1, y + 2) * width - row;
+    for (let i = row; i < row + width; i++)
+      to[i] = (from[i + a] + 4 * (from[i + b] + from[i + c]) + 6 * from[i] + from[i + d]) / 16;
+  }
+}
+
 /** Softens a grid of values. Each pass blurs by about one pixel. */
 export function blur(
   values: Float32Array<ArrayBuffer>,
@@ -21,19 +48,8 @@ export function blur(
   let from = values;
   let to = new Float32Array(values.length);
   for (let pass = 0; pass < passes * 2; pass++) {
-    const horizontal = pass % 2 === 0;
-    const step = horizontal ? 1 : width;
-    const last = horizontal ? width - 1 : height - 1;
-    for (let y = 0, i = 0; y < height; y++) {
-      for (let x = 0; x < width; x++, i++) {
-        const at = horizontal ? x : y;
-        const a = i - Math.min(2, at) * step;
-        const b = i - Math.min(1, at) * step;
-        const c = i + Math.min(1, last - at) * step;
-        const d = i + Math.min(2, last - at) * step;
-        to[i] = (from[a] + 4 * from[b] + 6 * from[i] + 4 * from[c] + from[d]) / 16;
-      }
-    }
+    if (pass % 2 === 0) blurRows(from, to, width, height);
+    else blurColumns(from, to, width, height);
     [from, to] = [to, from === values ? new Float32Array(values.length) : from];
   }
   return from;

@@ -58,7 +58,7 @@ export const toggle = (options: Omit<ToggleControl, 'kind'>): ToggleControl => (
 });
 
 export const choice = <K extends string>(
-  options: Omit<ChoiceControl<K>, 'kind'>,
+  options: Omit<ChoiceControl<K>, 'kind' | 'value'> & { value: NoInfer<K> },
 ): ChoiceControl<K> => ({ kind: 'choice', ...options });
 
 /** Describes a filter. TypeScript works out the settings from the controls. */
