@@ -20,7 +20,6 @@ export class Player {
   play(frames: ImageBitmap[], speed: () => number) {
     this.stop();
     const context = this.canvas.getContext('2d')!;
-    context.resetTransform();
     let turn = 0;
     let before = performance.now();
     let shown = -1;
@@ -28,8 +27,10 @@ export class Player {
       turn = (turn + Math.max(0, now - before) / loopTime(speed())) % 1;
       before = now;
       const index = Math.floor(turn * frames.length);
-      if (index !== shown)
+      if (index !== shown) {
+        context.resetTransform();
         context.drawImage(frames[index], 0, 0, this.canvas.width, this.canvas.height);
+      }
       shown = index;
       this.request = requestAnimationFrame(step);
     };

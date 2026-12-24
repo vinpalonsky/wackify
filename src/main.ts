@@ -10,7 +10,8 @@ import { loadPicture } from './ui/load.ts';
 import { logoPicture, logoSettings, paintLogo } from './ui/logo.ts';
 import { paint } from './engine/paint.ts';
 import { buildPanel, choiceField } from './ui/panel.ts';
-import { fileNameFor, savePng, saveSvg } from './ui/save.ts';
+import { Mover, type Motion } from './ui/mover.ts';
+import { fileNameFor, saveGif, savePng, saveSvg, saveVideo, videoFormat } from './ui/save.ts';
 
 const samples = [
   { name: 'Cat', url: catUrl },
@@ -26,7 +27,9 @@ const find = <T extends HTMLElement>(id: string) => document.getElementById(id) 
 const artwork = find<HTMLCanvasElement>('artwork');
 const logo = find<HTMLCanvasElement>('logo');
 const problem = find('problem');
-const saveButtons = [find<HTMLButtonElement>('save-png'), find<HTMLButtonElement>('save-svg')];
+const moveButton = find<HTMLButtonElement>('move');
+const stillButtons = [find<HTMLButtonElement>('save-png'), find<HTMLButtonElement>('save-svg')];
+const motionButtons = [find<HTMLButtonElement>('save-video'), find<HTMLButtonElement>('save-gif')];
 
 const settings: Record<string, Settings> = Object.fromEntries(
   filters.map((filter) => [filter.id, defaultsOf(filter)]),
@@ -34,7 +37,7 @@ const settings: Record<string, Settings> = Object.fromEntries(
 let current = filters[0].id;
 let pictureName = 'picture';
 let drawing: Drawing | null = null;
-let showSettings: (settings: Settings) => void;
+let showSettings: ReturnType<typeof buildPanel>;
 
 const newWorker = () =>
   new Worker(new URL('./engine/worker.ts', import.meta.url), { type: 'module' });
@@ -45,7 +48,7 @@ const renderer = new Renderer(
     drawing = result;
     paint(result, artwork, 2);
     artwork.dataset.ready = 'true';
-    for (const button of saveButtons) button.disabled = false;
+    for (const button of stillButtons) button.disabled = false;
     if (!result.paths.length) tell(NOTHING);
     else if (problem.textContent === NOTHING) tell('');
   },
@@ -56,6 +59,33 @@ const logoRenderer = new Renderer(
   (result) => paintLogo(result, logo),
   () => {},
 );
+
+const LABELS: Record<Motion, string> = {
+  still: 'Move',
+  preparing: 'Getting ready…',
+  moving: 'Stop',
+};
+const mover = new Mover({
+  artwork,
+  newWorker,
+  subject: () => ({ filter: current, settings: settings[current] }),
+  progress: (part) => moveButton.style.setProperty('--ready', `${part * 100}%`),
+  change: showMotion,
+  error: () => tell('This drawing could not move. Change a setting to try again.'),
+});
+
+function showMotion(motion: Motion) {
+  moveButton.dataset.motion = motion;
+  moveButton.querySelector('span')!.textContent = LABELS[motion];
+  if (motion !== 'preparing') moveButton.style.setProperty('--ready', '0%');
+  for (const button of stillButtons) button.hidden = motion !== 'still';
+  for (const button of motionButtons) {
+    button.hidden = motion === 'still';
+    button.disabled = motion !== 'moving';
+  }
+  if (!videoFormat()) motionButtons[0].hidden = true;
+  showSettings(settings[current], motion !== 'still');
+}
 
 function tell(message: string) {
   problem.textContent = message;
@@ -71,8 +101,11 @@ function change(changes: Settings) {
     for (const [id, values] of Object.entries(settings))
       if (key in values && (id === current || SHARED.includes(key))) values[key] = value;
   }
-  showSettings(settings[current]);
+  showSettings(settings[current], mover.motion !== 'still');
+  // The speed changes how the frames are played, not the frames.
+  if (Object.keys(changes).join() === 'speed') return;
   redraw();
+  mover.refresh();
 }
 
 function useFilter(id: string) {
@@ -80,7 +113,8 @@ function useFilter(id: string) {
   const filter = filterById(id);
   artwork.setAttribute('aria-label', `Your picture drawn with ${filter.name.toLowerCase()}`);
   showSettings = buildPanel(find('settings'), filter, change);
-  showSettings(settings[id]);
+  moveButton.hidden = !filter.moment;
+  mover.stop();
 }
 
 let newest = 0;
@@ -93,6 +127,7 @@ async function usePicture(source: File | string, name: string) {
     pictureName = fileNameFor(name);
     renderer.setPicture(picture);
     renderer.draw(current, settings[current]);
+    mover.setPicture(picture);
   } catch {
     if (turn === newest)
       tell(`“${name}” could not be opened as a picture. Try a JPG, PNG or WebP.`);
@@ -136,6 +171,12 @@ addEventListener('drop', (event) => {
 });
 addEventListener('paste', (event) => useFile(event.clipboardData?.files[0]));
 
+moveButton.addEventListener('click', () => {
+  if (mover.motion === 'still') return mover.start();
+  mover.stop();
+  if (drawing) paint(drawing, artwork, 2);
+});
+
 // Effects and saving.
 const effects = choiceField(
   'effect',
@@ -150,11 +191,30 @@ effects.show(current);
 find('effects').append(effects.root);
 
 const outputName = () => `${pictureName}-${current}`;
-saveButtons[0].addEventListener('click', () => {
-  if (drawing) savePng(drawing, outputName()).catch((error: Error) => tell(`${error.message}.`));
-});
-saveButtons[1].addEventListener('click', () => drawing && saveSvg(drawing, outputName()));
-for (const button of saveButtons) button.disabled = true;
+/** Runs one way of saving at a time, and shows on its button that it is busy. */
+let saving = false;
+function saveWith(button: HTMLButtonElement, busyLabel: string, save: () => unknown) {
+  const label = button.textContent;
+  button.addEventListener('click', async () => {
+    if (saving) return;
+    saving = true;
+    button.textContent = busyLabel;
+    tell('');
+    try {
+      await save();
+    } catch (error) {
+      tell(`${(error as Error).message}.`);
+    }
+    button.textContent = label;
+    saving = false;
+  });
+}
+const speed = () => Number(settings[current].speed);
+saveWith(stillButtons[0], 'Saving…', () => drawing && savePng(drawing, outputName()));
+saveWith(stillButtons[1], 'Saving…', () => drawing && saveSvg(drawing, outputName()));
+saveWith(motionButtons[0], 'Recording…', () => saveVideo(mover.frames, speed(), outputName()));
+saveWith(motionButtons[1], 'Making it…', () => saveGif(mover.frames, speed(), outputName()));
+for (const button of stillButtons) button.disabled = true;
 
 useFilter(current);
 usePicture(samples[0].url, samples[0].name);
