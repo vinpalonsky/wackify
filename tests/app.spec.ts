@@ -1,16 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
-
-const artwork = (page: Page) => page.getByRole('img', { name: /^Your picture drawn with/ });
-
-/** Changes whenever the drawing on screen changes. */
-const look = (page: Page) =>
-  artwork(page).evaluate((canvas) => (canvas as HTMLCanvasElement).toDataURL());
-
-async function open(page: Page) {
-  await page.goto('/');
-  await expect(artwork(page)).toHaveAttribute('data-ready', 'true');
-}
+import { artwork, look, open } from './page.ts';
 
 async function expectChange(page: Page, action: () => Promise<unknown>) {
   const before = await look(page);

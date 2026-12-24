@@ -78,6 +78,7 @@ header p {
 
 /* Artwork */
 .stage {
+  position: relative;
   display: grid;
   place-items: center;
   min-height: 0;
@@ -91,6 +92,47 @@ header p {
 }
 #artwork:not([data-ready]) {
   visibility: hidden;
+}
+
+/* Sits on the corner of the artwork, or of the space around it in older browsers. */
+.move {
+  position: absolute;
+  right: calc(var(--step) * 5);
+  bottom: calc(var(--step) * 3);
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2.75rem;
+  padding: 0 1.125rem 0 0.75rem;
+  border: 2px solid var(--peach);
+  border-radius: 99rem;
+  background: linear-gradient(var(--plum-light), var(--plum-light)) 0 / var(--ready, 0%) 100%
+    no-repeat var(--plum);
+  color: var(--peach);
+  font-weight: 700;
+  font-size: 1.125rem;
+}
+@supports (right: anchor(right)) {
+  #artwork {
+    anchor-name: --artwork;
+  }
+  .move {
+    position-anchor: --artwork;
+    right: calc(anchor(right) + var(--step));
+    bottom: calc(anchor(bottom) + var(--step));
+  }
+}
+/* While it gets ready, the background shows the progress instead. */
+.move:not([data-motion='preparing']):hover {
+  background-color: var(--plum-light);
+}
+.move svg {
+  width: 1.5rem;
+  fill: var(--tomato);
+}
+.move[data-motion='still'] .square,
+.move:not([data-motion='still']) .play {
+  display: none;
 }
 
 /* Choosing a picture */
@@ -177,6 +219,9 @@ fieldset {
 legend {
   padding: 0;
   margin-bottom: var(--step);
+}
+.motion {
+  margin-bottom: calc(var(--step) * 3);
 }
 .colors {
   position: relative;

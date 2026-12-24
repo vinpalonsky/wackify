@@ -7,6 +7,8 @@ interface Shared {
   showWhen?: (settings: Settings) => boolean;
   /** Places the control under "More options". */
   more?: boolean;
+  /** Changes only the movement, so the control appears while the drawing moves. */
+  motion?: boolean;
 }
 
 export interface RangeControl extends Shared {
@@ -41,6 +43,11 @@ export interface Filter<C extends Controls = Controls> {
   name: string;
   controls: C;
   draw(picture: Picture, settings: SettingsOf<C>): Drawing;
+  /**
+   * Makes the drawing move: returns the settings at a moment of the loop, from 0 to 1.
+   * Both ends must look the same. Needs a "speed" control. Filters without it stay still.
+   */
+  moment?(settings: SettingsOf<C>, turn: number): SettingsOf<C>;
 }
 
 export const range = (

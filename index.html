@@ -26,6 +26,13 @@
     <main>
       <div class="stage">
         <canvas id="artwork" role="img" aria-label="Your picture drawn with waves"></canvas>
+        <button id="move" class="move" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path class="play" d="M7 4.5v15l13-7.5z" />
+            <path class="square" d="M6 6h12v12H6z" />
+          </svg>
+          <span>Move</span>
+        </button>
       </div>
 
       <section class="intake" aria-label="Picture">
@@ -47,6 +54,8 @@
         <div class="save">
           <button id="save-png" type="button">Save PNG</button>
           <button id="save-svg" type="button">Save SVG</button>
+          <button id="save-video" type="button" hidden>Save video</button>
+          <button id="save-gif" type="button" hidden>Save GIF</button>
         </div>
       </section>
     </main>

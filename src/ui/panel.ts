@@ -110,6 +110,7 @@ function paletteButton({ name, ink, ink2, paper }: Palette, change: OnChange) {
 
 /** Builds the controls of a filter. Returns a function that shows new values in them. */
 export function buildPanel(root: HTMLElement, filter: Filter, change: OnChange) {
+  const motion = element('div', { className: 'group motion' });
   const main = element('div', { className: 'group' });
   const colors = element('fieldset', { className: 'group colors' }, element('legend', {}, 'Colors'));
   colors.append(
@@ -120,7 +121,8 @@ export function buildPanel(root: HTMLElement, filter: Filter, change: OnChange) 
 
   const fields = Object.entries(filter.controls).map(([key, control]) => {
     const field = fieldFor(key, control, change);
-    if (control.more) more.append(field.root);
+    if (control.motion) motion.append(field.root);
+    else if (control.more) more.append(field.root);
     else if (control.kind === 'color') swatches.append(field.root);
     else if (key === 'colors') colors.append(field.root);
     else main.append(field.root);
@@ -128,11 +130,12 @@ export function buildPanel(root: HTMLElement, filter: Filter, change: OnChange) 
   });
   colors.append(swatches);
 
-  root.replaceChildren(main, colors);
+  root.replaceChildren(motion, main, colors);
   if (more.childElementCount)
     root.append(element('details', {}, element('summary', {}, 'More options'), more));
 
-  return (settings: Settings) => {
+  return (settings: Settings, moving: boolean) => {
+    motion.hidden = !moving;
     for (const { key, control, field } of fields) {
       field.show(settings[key]);
       field.root.hidden = control.showWhen?.(settings) === false;

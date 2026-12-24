@@ -112,11 +112,12 @@ This file holds every idea for the project. Ideas are never deleted; only their 
 - **Risks:** pale image colors can disappear on a light background.
 
 ### 11. Animate the waves and export the animation
-- **Status:** proposed
+- **Status:** done (2026-12-24)
 - **Difficulty:** Medium. **Impact:** High.
 - **Now:** the mockup is a still image.
 - **After:** the waves travel along the outlines, and the user can save a short video or GIF.
 - **Risks:** video formats differ between browsers, GIF files can be large, and motion must be easy to stop.
+- **Result:** the page opens still, and one button starts and stops the movement. The waves travel together or in opposite ways. Chrome saves MP4; browsers that cannot do that save WebM. A GIF took 0.7 MB for the cat and 3.3 MB for the macaw filled with waves. Creating it uses the free `gifenc` package. Firefox, Safari and real phones have not been tested.
 
 ### 12. More effects
 - **Status:** proposed
@@ -307,3 +308,11 @@ This file holds every idea for the project. Ideas are never deleted; only their 
 - **Now:** the first mockup drew each line with a single wave.
 - **After:** two waves cross each other symmetrically and form the line between them, like a braid. The user can choose one or two waves, change the shift between them (the phase shift: 180 degrees makes them mirror each other), slide both along the line, and give each its own color.
 - **Risks:** two waves make small details denser, so small shapes need smaller waves. The second mockup already draws this correctly on the sample image.
+
+### 36. Make the dots move
+- **Status:** proposed (2026-12-24)
+- **Origin:** left out of idea 11, which only covers waves.
+- **Difficulty:** Easy. **Impact:** Medium.
+- **Now:** the Move button is only available for waves.
+- **After:** the dots pulse or drift, using the same button, video and GIF as the waves.
+- **Risks:** many small dots changing at once can be tiring to look at, so the movement should be gentle.

@@ -6,7 +6,7 @@ export default defineConfig({
   fullyParallel: true,
   workers: 4,
   reporter: 'list',
-  use: { baseURL: 'http://127.0.0.1:4173', channel: 'chrome' },
+  use: { baseURL: 'http://127.0.0.1:4173', channel: 'chrome', actionTimeout: 10_000 },
   webServer: {
     command: 'npm run build && npx vite preview --host 127.0.0.1 --port 4173 --strictPort',
     url: 'http://127.0.0.1:4173',

@@ -1,7 +1,7 @@
 import type { Settings } from '../filters/filter.ts';
 import type { Drawing } from '../engine/drawing.ts';
+import { paint } from '../engine/paint.ts';
 import type { Picture } from '../engine/picture.ts';
-import { paint } from './paint.ts';
 
 const FONT = '800 128px "Shantell Sans Variable"';
 

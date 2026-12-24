@@ -3,7 +3,7 @@ import { findEdges, type Edge } from '../engine/edges.ts';
 import { colorAt, darknessAt, type Picture } from '../engine/picture.ts';
 import { waveAlong } from '../engine/wave.ts';
 import { PathsByColor, colorControls, difference, isDark } from './colors.ts';
-import { color, defineFilter, range, toggle } from './filter.ts';
+import { choice, color, defineFilter, range, toggle } from './filter.ts';
 
 /** Distance from an edge at which to look at the areas on both sides of it. */
 const SIDE = 6;
@@ -12,6 +12,14 @@ export const waves = defineFilter({
   id: 'waves',
   name: 'Waves',
   controls: {
+    speed: range({ label: 'Speed', min: 1, max: 10, value: 4, motion: true }),
+    direction: choice({
+      label: 'Direction',
+      value: 'same',
+      options: { same: 'Same way', opposite: 'Opposite ways' },
+      motion: true,
+      showWhen: (s) => s.double === true,
+    }),
     detail: range({ label: 'Detail', min: 0, max: 100, value: 35 }),
     frequency: range({ label: 'Frequency', min: 1, max: 16, step: 0.5, value: 5 }),
     height: range({ label: 'Height', min: 0, max: 30, value: 8 }),
@@ -60,6 +68,13 @@ export const waves = defineFilter({
       more: true,
       showWhen: (s) => s.fill === true,
     }),
+  },
+
+  moment(s, turn) {
+    const travel = turn * 360;
+    // The second wave starts at slide + gap, so this gap makes it travel backwards.
+    const gap = s.direction === 'opposite' ? s.gap - 2 * travel : s.gap;
+    return { ...s, slide: s.slide + travel, gap };
   },
 
   draw(picture, s) {

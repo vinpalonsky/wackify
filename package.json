@@ -20,6 +20,7 @@
     "vitest": "^5.1.2"
   },
   "dependencies": {
-    "@fontsource-variable/shantell-sans": "^5.3.1"
+    "@fontsource-variable/shantell-sans": "^5.3.1",
+    "gifenc": "^1.0.3"
   }
 }
