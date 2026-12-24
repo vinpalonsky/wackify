@@ -2,7 +2,7 @@ import { linePath } from '../engine/drawing.ts';
 import { findEdges, type Edge } from '../engine/edges.ts';
 import { colorAt, darknessAt, type Picture } from '../engine/picture.ts';
 import { waveAlong } from '../engine/wave.ts';
-import { PathsByColor, colorControls, difference, isDark } from './colors.ts';
+import { PathsByColor, colorControls, difference, inks, isDark, surpriseColors } from './colors.ts';
 import { choice, color, defineFilter, range, toggle } from './filter.ts';
 
 /** Distance from an edge at which to look at the areas on both sides of it. */
@@ -68,6 +68,39 @@ export const waves = defineFilter({
       more: true,
       showWhen: (s) => s.fill === true,
     }),
+  },
+
+  styles: {
+    'Two pens': {},
+    'Neon braid': { ...inks('Night swim'), frequency: 4, height: 11, thickness: 4 },
+    Woven: { colors: 'photo', fill: true, detail: 40, thickness: 3, rows: 11 },
+    Sketch: { ...inks('Pencil'), detail: 65, frequency: 9, height: 3, thickness: 1.5 },
+    Ripples: {
+      ...inks('Lava'),
+      double: false,
+      fill: true,
+      detail: 30,
+      frequency: 6,
+      thickness: 4,
+      rows: 12,
+    },
+  },
+
+  surprise(luck) {
+    const frequency = luck.between(3, 10, 0.5);
+    return {
+      ...surpriseColors(luck),
+      detail: luck.between(20, 60),
+      frequency,
+      // Short waves that are also tall turn into a solid band.
+      height: luck.between(4, Math.round(6 + 40 / frequency)),
+      thickness: luck.between(2, 5, 0.5),
+      double: luck.chance(0.75),
+      gap: luck.pick([90, 120, 180, 180]),
+      fill: luck.chance(0.4),
+      rows: luck.between(9, 18),
+      react: luck.between(40, 100),
+    };
   },
 
   moment(s, turn) {

@@ -1,5 +1,5 @@
 import { colorAt, darknessAt } from '../engine/picture.ts';
-import { PathsByColor, colorControls, isDark, mixColors } from './colors.ts';
+import { PathsByColor, colorControls, inks, isDark, mixColors, surpriseColors } from './colors.ts';
 import { choice, defineFilter, range } from './filter.ts';
 
 const short = (n: number) => Math.round(n * 10) / 10;
@@ -33,6 +33,27 @@ export const dots = defineFilter({
       options: { circle: 'Circles', square: 'Squares', diamond: 'Diamonds' },
     }),
     ...colorControls,
+  },
+
+  styles: {
+    Newspaper: { ...inks('Pencil'), spacing: 8, angle: 45 },
+    'Pop art': { colors: 'photo', spacing: 14, size: 115, angle: 15 },
+    Glow: { colors: 'photo', paper: '#1b1446', spacing: 10, size: 105 },
+    Mosaic: { colors: 'photo', style: 'shade', shape: 'square', spacing: 16, size: 105, angle: 0 },
+    Candy: { ...inks('Bubblegum'), shape: 'diamond', spacing: 13, angle: 0 },
+  },
+
+  surprise(luck) {
+    const shape = luck.pick(['circle', 'square', 'diamond'] as const);
+    return {
+      ...surpriseColors(luck),
+      shape,
+      // Only squares cover enough paper to look strong when every dot has the same size.
+      style: shape === 'square' ? luck.pick(['size', 'shade'] as const) : 'size',
+      spacing: luck.between(7, 18),
+      size: luck.between(90, 125),
+      angle: luck.between(0, 90, 5),
+    };
   },
 
   draw(picture, s) {

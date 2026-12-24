@@ -1,5 +1,6 @@
 import type { DrawingPath } from '../engine/drawing.ts';
 import { choice, color } from './filter.ts';
+import type { Luck } from './luck.ts';
 
 /** Color settings shared by every filter, so a palette can fill them all at once. */
 export const colorControls = {
@@ -27,6 +28,21 @@ export const palettes: Palette[] = [
   { name: 'Pencil', ink: '#33333a', ink2: '#8a8a96', paper: '#ffffff' },
   { name: 'Lava', ink: '#ffb52e', ink2: '#ff5a36', paper: '#4a0d1f' },
 ];
+
+const inksOf = ({ ink, ink2, paper }: Palette) => ({ colors: 'ink' as const, ink, ink2, paper });
+
+/** The colors of a palette, for a ready-made style. */
+export function inks(name: string) {
+  const palette = palettes.find((candidate) => candidate.name === name);
+  if (!palette) throw new Error(`There is no palette called "${name}"`);
+  return inksOf(palette);
+}
+
+/** Random colors that stand out from their paper. */
+export const surpriseColors = (luck: Luck) =>
+  luck.chance(0.3)
+    ? { colors: 'photo' as const, paper: luck.pick(['#ffffff', '#ffffff', '#1b1446']) }
+    : inksOf(luck.pick(palettes));
 
 const channels = (hex: string) =>
   [1, 3, 5].map((start) => parseInt(hex.slice(start, start + 2), 16));
