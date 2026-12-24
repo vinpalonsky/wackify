@@ -311,9 +311,10 @@ This file holds every idea for the project. Ideas are never deleted; only their 
 - **Risks:** two waves make small details denser, so small shapes need smaller waves. The second mockup already draws this correctly on the sample image.
 
 ### 36. Make the dots move
-- **Status:** proposed (2026-12-24)
+- **Status:** done (2026-12-24)
 - **Origin:** left out of idea 11, which only covers waves.
 - **Difficulty:** Easy. **Impact:** Medium.
 - **Now:** the Move button is only available for waves.
 - **After:** the dots pulse or drift, using the same button, video and GIF as the waves.
 - **Risks:** many small dots changing at once can be tiring to look at, so the movement should be gentle.
+- **Result:** two movements. Drift, the default, moves the dots across while the picture stays in place. Pulse sends a soft ripple out from the center. The movement now also continues when the effect changes. A GIF of the macaw took 2.2 to 2.8 MB.

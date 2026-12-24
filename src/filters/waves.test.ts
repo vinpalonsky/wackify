@@ -70,25 +70,21 @@ describe('waves', () => {
 
   describe('moving', () => {
     const still = { ...settings, fill: true, slide: 40, gap: 100 };
-    const shape = (direction: 'same' | 'opposite', turn: number) =>
-      waves.draw(square(), waves.moment!({ ...still, direction }, turn)).paths.map((path) => pointsOf(path.d).flat());
+    const shape = (changes: Partial<typeof still>, turn?: number) =>
+      waves.draw(square(), { ...still, ...changes }, turn).paths.map((path) => pointsOf(path.d).flat());
     const farthest = (a: number[][], b: number[][]) =>
       Math.max(...a.flatMap((points, i) => points.map((n, j) => Math.abs(n - b[i][j]))));
 
     test.each(['same', 'opposite'] as const)('%s: starts as the still drawing and ends where it started', (direction) => {
-      const start = waves.draw(square(), still).paths.map((path) => pointsOf(path.d).flat());
-      expect(shape(direction, 0)).toEqual(start);
-      expect(farthest(shape(direction, 1), start)).toBeLessThan(0.11);
-      expect(farthest(shape(direction, 0.4), start)).toBeGreaterThan(2);
+      const start = shape({});
+      expect(shape({ direction }, 0)).toEqual(start);
+      expect(farthest(shape({ direction }, 1), start)).toBeLessThan(0.11);
+      expect(farthest(shape({ direction }, 0.4), start)).toBeGreaterThan(2);
     });
 
-    test('the waves keep their distance in the same direction and cross in opposite ones', () => {
-      const crossings = (direction: 'same' | 'opposite') => {
-        const { slide, gap } = waves.moment!({ ...still, direction }, 0.25);
-        return [slide - 40, slide + gap - 140];
-      };
-      expect(crossings('same')).toEqual([90, 90]);
-      expect(crossings('opposite')).toEqual([90, -90]);
+    test('a quarter of the loop later, the second wave went the same way or backwards', () => {
+      expect(shape({ direction: 'same' }, 0.25)).toEqual(shape({ slide: 130, gap: 100 }));
+      expect(shape({ direction: 'opposite' }, 0.25)).toEqual(shape({ slide: 130, gap: -80 }));
     });
   });
 });

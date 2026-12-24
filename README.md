@@ -15,7 +15,7 @@ Wackify redraws any picture with waves or dots. It finds the edges of the shapes
 - Choose, drop or paste a picture, or try a sample. The result appears by itself and follows every change.
 - **Styles:** pick one of five ready-made looks for each effect, or press Surprise me for a random one. Back returns to the look before it, and Reset to the starting settings.
 - **Waves:** change the detail, frequency, height and thickness. Use one or two waves, shift them against each other, and fill the shapes with more waves.
-- **Movement:** press Move and the waves travel along the edges, together or in opposite ways. Save them as a video of about 3 seconds or as a GIF that repeats without a jump.
+- **Movement:** press Move and the waves travel along the edges, together or in opposite ways. Dots drift across the picture or pulse in a soft ripple. Save the result as a video of about 3 seconds or as a GIF that repeats without a jump.
 - **Dots:** darker areas get bigger or stronger dots. Change the spacing, size, angle and shape.
 - **Colors:** pick a palette, choose your own inks and paper, or use the colors of the picture.
 - Save a PNG (a normal image, 3200 pixels on its long side) or an SVG (stays sharp at any size).
@@ -80,7 +80,7 @@ Then add it to the list in `src/filters/index.ts`:
 export const filters: Filter[] = [waves, dots, stripes];
 ```
 
-To make a filter move, add a `speed` setting and a `moment` function. It gets the settings and a number from 0 to 1, and returns the settings at that point of the loop. The page then shows the Move button. `src/filters/waves.ts` has an example. Settings with `motion: true` appear only while the drawing moves.
+To make a filter move, add a `speed` setting with `motion: true`, and the page shows the Move button. `draw` then gets a third value, `turn`: the moment of the loop, from 0 to 1. Both ends must look the same, so the loop repeats without a jump. `src/filters/dots.ts` has two examples. Settings with `motion: true` appear only while the drawing moves.
 
 Two more parts are optional. `styles` lists ready-made looks by name, and the page draws a preview of each. `surprise` returns random settings for the Surprise me button; keep its limits narrow, so every result looks good.
 

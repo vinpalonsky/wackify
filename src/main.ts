@@ -2,7 +2,7 @@ import '@fontsource-variable/shantell-sans/bnce.css';
 import type { Drawing } from './engine/drawing.ts';
 import { paint } from './engine/paint.ts';
 import { Renderer } from './engine/renderer.ts';
-import { defaultsOf, type Filter, type Settings } from './filters/filter.ts';
+import { canMove, defaultsOf, type Filter, type Settings } from './filters/filter.ts';
 import { filterById, filters } from './filters/index.ts';
 import { styleSettings, surprise } from './filters/looks.ts';
 import { Luck } from './filters/luck.ts';
@@ -125,8 +125,9 @@ function useFilter(id: string) {
   showStyles = buildStyles(find('styles'), filter, (name) =>
     useLook(filter, styleSettings(filter, name)),
   );
-  moveButton.hidden = !filter.moment;
-  mover.stop();
+  moveButton.hidden = !canMove(filter);
+  if (canMove(filter)) showMotion(mover.motion);
+  else mover.stop();
 }
 
 /** The looks before each style, surprise or reset, for the Back button. */
@@ -217,6 +218,7 @@ const effects = choiceField(
   ({ effect }) => {
     useFilter(String(effect));
     redraw();
+    mover.refresh();
   },
 );
 function switchTo(id: string) {

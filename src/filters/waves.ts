@@ -103,14 +103,10 @@ export const waves = defineFilter({
     };
   },
 
-  moment(s, turn) {
+  draw(picture, s, turn = 0) {
     const travel = turn * 360;
-    // The second wave starts at slide + gap, so this gap makes it travel backwards.
-    const gap = s.direction === 'opposite' ? s.gap - 2 * travel : s.gap;
-    return { ...s, slide: s.slide + travel, gap };
-  },
-
-  draw(picture, s) {
+    const slide = s.slide + travel;
+    const secondSlide = s.slide + s.gap + (s.direction === 'opposite' ? -travel : travel);
     const length = 100 / s.frequency;
     const lines = new PathsByColor();
     const crossing = new PathsByColor();
@@ -134,8 +130,8 @@ export const waves = defineFilter({
         if (s.colors === 'ink') to.add(ink, linePath(points, edge.closed));
         else addInPhotoColors(to, points, edge, picture, s.paper);
       };
-      drawWave(lines, s.ink, s.slide);
-      if (s.double) drawWave(crossing, s.ink2, s.slide + s.gap);
+      drawWave(lines, s.ink, slide);
+      if (s.double) drawWave(crossing, s.ink2, secondSlide);
     }
 
     return {
@@ -143,7 +139,7 @@ export const waves = defineFilter({
       height: picture.height,
       background: s.paper,
       paths: [
-        ...(s.fill ? fillRows(picture, s, length) : []),
+        ...(s.fill ? fillRows(picture, { ...s, slide }, length) : []),
         ...crossing.strokes(s.thickness),
         ...lines.strokes(s.thickness),
       ],
