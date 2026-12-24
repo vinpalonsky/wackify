@@ -1,0 +1,9 @@
+node_modules/
+dist/
+test-results/
+playwright-report/
+*.local
+
+# Agent skills are restored from skills-lock.json, not redistributed here
+.claude/
+.superpowers/
