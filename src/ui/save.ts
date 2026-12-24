@@ -1,5 +1,5 @@
 import { toSvg, type Drawing } from '../engine/drawing.ts';
-import { paint } from './paint.ts';
+import { paint } from '../engine/paint.ts';
 
 const PNG_LONG_SIDE = 3200;
 

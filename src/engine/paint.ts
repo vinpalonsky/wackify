@@ -1,15 +1,17 @@
-import type { Drawing } from '../engine/drawing.ts';
+import type { Drawing } from './drawing.ts';
 
 /** Paints a drawing on a canvas. Leave out the background to keep it transparent. */
 export function paint(
   drawing: Drawing,
-  canvas: HTMLCanvasElement,
+  canvas: HTMLCanvasElement | OffscreenCanvas,
   scale: number,
   { background = true } = {},
 ) {
   canvas.width = Math.round(drawing.width * scale);
   canvas.height = Math.round(drawing.height * scale);
-  const context = canvas.getContext('2d')!;
+  const context = canvas.getContext('2d') as
+    | CanvasRenderingContext2D
+    | OffscreenCanvasRenderingContext2D;
   if (background) {
     context.fillStyle = drawing.background;
     context.fillRect(0, 0, canvas.width, canvas.height);

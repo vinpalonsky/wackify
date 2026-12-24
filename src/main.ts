@@ -8,7 +8,7 @@ import lighthouseUrl from './samples/lighthouse.jpg?url';
 import macawUrl from './samples/macaw.jpg?url';
 import { loadPicture } from './ui/load.ts';
 import { logoPicture, logoSettings, paintLogo } from './ui/logo.ts';
-import { paint } from './ui/paint.ts';
+import { paint } from './engine/paint.ts';
 import { buildPanel, choiceField } from './ui/panel.ts';
 import { fileNameFor, savePng, saveSvg } from './ui/save.ts';
 
