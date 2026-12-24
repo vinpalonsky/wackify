@@ -16,6 +16,7 @@ Wackify redraws any picture with waves or dots. It finds the edges of the shapes
 - **Styles:** pick one of five ready-made looks for each effect, or press Surprise me for a random one. Back returns to the look before it, and Reset to the starting settings.
 - **Waves:** change the detail, frequency, height and thickness. Use one or two waves, shift them against each other, and fill the shapes with more waves.
 - **Movement:** press Move and the waves travel along the edges, together or in opposite ways. Dots drift across the picture or pulse in a soft ripple. Save the result as a video of about 3 seconds or as a GIF that repeats without a jump.
+- **Touch:** the lines and dots move away from the mouse or finger, and spring back when it leaves. Saved files stay as they were. The switch "Move away from me" turns it off.
 - **Dots:** darker areas get bigger or stronger dots. Change the spacing, size, angle and shape.
 - **Colors:** pick a palette, choose your own inks and paper, or use the colors of the picture.
 - Save a PNG (a normal image, 3200 pixels on its long side) or an SVG (stays sharp at any size).
@@ -93,6 +94,7 @@ There are four kinds of setting: `range`, `color`, `toggle` and `choice`. Any of
 3. `src/engine/edges.ts` finds where the color changes and joins those pixels into smooth lines. `wave.ts` bends the lines into waves.
 4. The filter returns a list of SVG paths. The screen, the PNG and the SVG are all made from that same list.
 5. To move, `src/engine/loop.ts` prepares the 24 frames of one loop with several background workers, and `src/ui/motion.ts` replays them. That keeps busy pictures smooth.
+6. To move away from the pointer, `src/ui/touch.ts` stretches the finished image on a layer above the artwork, using WebGL (drawing with the graphics card). It works for every filter, and takes the same time for simple and busy pictures. Without a graphics card it would be slow, so the switch is hidden.
 
 It is built with TypeScript and Vite, without a user interface framework.
 

@@ -78,6 +78,32 @@ test('works while the waves move', async ({ page }) => {
   await expect.poll(() => inkAround(page, place)).toBe(0);
 });
 
+test('a finger pushes the lines on the artwork, and scrolls everywhere else', async ({ page }, info) => {
+  test.skip(info.project.name !== 'phone', 'Needs a touch screen');
+  await allowSlowGraphics(page);
+  await open(page);
+  const finger = await page.context().newCDPSession(page);
+  const drag = async (x: number, y: number, end = true) => {
+    await finger.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+    for (let i = 1; i <= 8; i++) {
+      const touchPoints = [{ x, y: y - i * 12 }];
+      await finger.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints });
+    }
+    if (end) await finger.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  };
+  const scrolled = () => page.evaluate(() => scrollY);
+  const box = (await artwork(page).boundingBox())!;
+
+  await drag(box.x + box.width / 2, box.y + box.height * 0.7, false);
+  await expect(layer(page)).toBeVisible();
+  expect(await scrolled()).toBe(0);
+  await finger.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await expect(layer(page)).toBeHidden();
+
+  await drag(box.x + box.width / 2, box.y + box.height + 160);
+  await expect.poll(scrolled).toBeGreaterThan(30);
+});
+
 test('the switch turns it off, and gives scrolling back to the finger', async ({ page }) => {
   await allowSlowGraphics(page);
   await open(page);

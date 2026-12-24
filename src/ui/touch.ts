@@ -1,9 +1,9 @@
 import { Spring } from './spring.ts';
 
 /** How far the drawing moves away and how wide the push is, in pixels on screen. */
-const MOUSE = { push: 34, reach: 62 };
+const MOUSE = { push: 30, reach: 60 };
 /** A finger hides more of the drawing than a mouse pointer. */
-const FINGER = { push: 48, reach: 84 };
+const FINGER = { push: 34, reach: 56 };
 
 const CORNERS = `
 attribute vec2 corner;
@@ -30,7 +30,7 @@ void main() {
   float now = length(away), before = now;
   for (int i = 0; i < 14; i++) before = now - push * exp(-before * before / (reach * reach));
   vec2 from = now > 0. ? pointer + away / now * before : pointer;
-  float edge = max(push, 0.) * .15;
+  float edge = max(push, 0.) * .3;
   float shown = edge > 0. ? smoothstep(0., edge, before) : 1.;
   gl_FragColor = vec4(mix(paper, texture2D(artwork, from / size).rgb, shown), 1);
 }`;
