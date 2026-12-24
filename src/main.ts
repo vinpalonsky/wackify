@@ -1,5 +1,6 @@
 import '@fontsource-variable/shantell-sans/bnce.css';
 import type { Drawing } from './engine/drawing.ts';
+import { paint } from './engine/paint.ts';
 import { Renderer } from './engine/renderer.ts';
 import { defaultsOf, type Settings } from './filters/filter.ts';
 import { filterById, filters } from './filters/index.ts';
@@ -8,7 +9,6 @@ import lighthouseUrl from './samples/lighthouse.jpg?url';
 import macawUrl from './samples/macaw.jpg?url';
 import { loadPicture } from './ui/load.ts';
 import { logoPicture, logoSettings, paintLogo } from './ui/logo.ts';
-import { paint } from './engine/paint.ts';
 import { buildPanel, choiceField } from './ui/panel.ts';
 import { Mover, type Motion } from './ui/mover.ts';
 import { fileNameFor, saveGif, savePng, saveSvg, saveVideo, videoFormat } from './ui/save.ts';
