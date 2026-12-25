@@ -2,7 +2,7 @@ import { linePath } from '../engine/drawing.ts';
 import { findEdges, type Edge } from '../engine/edges.ts';
 import { colorAt, darknessAt, type Picture } from '../engine/picture.ts';
 import { waveAlong } from '../engine/wave.ts';
-import { PathsByColor, colorControls, difference, inks, isDark, surpriseColors } from './colors.ts';
+import { PathsByColor, colorControls, difference, inkNeeded, inks, surpriseColors } from './colors.ts';
 import { choice, color, defineFilter, range, toggle } from './filter.ts';
 
 /** Distance from an edge at which to look at the areas on both sides of it. */
@@ -154,7 +154,7 @@ function fillRows(
   length: number,
 ) {
   const rows = new PathsByColor();
-  const darkPaper = isDark(s.paper);
+  const toneAt = inkNeeded(picture, s.paper);
   const wavelength = Math.max(6, length * 0.6);
   const start = (s.slide * Math.PI) / 180;
 
@@ -167,8 +167,7 @@ function fillRows(
       run = [];
     };
     for (let x = 0; x < picture.width; x += Math.min(2, wavelength / 8)) {
-      const dark = darknessAt(picture, x, y);
-      const ink = darkPaper ? 1 - dark : dark;
+      const ink = toneAt(x, y);
       if (ink < 0.12) {
         finish();
         continue;
