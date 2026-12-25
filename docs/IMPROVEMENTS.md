@@ -66,12 +66,13 @@ This file holds every idea for the project. Ideas are never deleted; only their 
 - **Risks:** the structure should be proven with two different effects (waves and dots) before it is considered final.
 
 ### 6. Make it interactive
-- **Status:** proposed
+- **Status:** done (2026-12-24)
 - **Difficulty:** Medium. **Impact:** Medium.
 - **Now:** nothing reacts to the mouse except in `drawing-to-svg`.
 - **After:** the waves or dots move away from the mouse or finger, like touching water.
 - **Suggested improvements:** the effect returns to normal when the pointer leaves, and it can be switched off.
 - **Risks:** it needs fast drawing, so it depends on idea 25. It must respect the system setting for reduced motion.
+- **Result:** the drawing moves away from the mouse or finger and springs back, for waves and dots, still or moving. It stretches the finished image with the graphics card. Moving every point and drawing again was tried first, but took up to 113 ms per image. A switch turns it off, and it starts off when the system asks for less movement. Saved files never include it. Dots very close to the pointer look squashed. On phones a finger on the artwork does not scroll the page. This was only tested with a simulated finger.
 
 ### 7. Choose a better name
 - **Status:** done (2026-12-24)

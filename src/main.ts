@@ -14,6 +14,7 @@ import { logoPicture, logoSettings, paintLogo } from './ui/logo.ts';
 import { buildPanel, choiceField } from './ui/panel.ts';
 import { Mover, type Motion } from './ui/mover.ts';
 import { buildStyles } from './ui/styles.ts';
+import { Touch } from './ui/touch.ts';
 import { fileNameFor, saveGif, savePng, saveSvg, saveVideo, videoFormat } from './ui/save.ts';
 
 const samples = [
@@ -51,6 +52,7 @@ const renderer = new Renderer(
   (result) => {
     drawing = result;
     paint(result, artwork, 2);
+    touch.wake();
     artwork.dataset.ready = 'true';
     for (const button of stillButtons) button.disabled = false;
     if (!result.paths.length) tell(NOTHING);
@@ -78,6 +80,18 @@ const mover = new Mover({
   error: () => tell('This drawing could not move. Change a setting to try again.'),
 });
 
+const touch = new Touch({
+  artwork,
+  layer: find<HTMLCanvasElement>('touch'),
+  paper: () => String(settings[current].paper),
+  isMoving: () => mover.motion === 'moving',
+});
+const away = find<HTMLInputElement>('away');
+away.checked = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+away.closest('label')!.hidden = !touch.works;
+away.addEventListener('change', () => (touch.on = away.checked));
+touch.on = away.checked;
+
 function showSettings() {
   showPanel(settings[current], mover.motion !== 'still');
   showStyles(settings[current]);
@@ -94,6 +108,7 @@ function showMotion(motion: Motion) {
   }
   if (!videoFormat()) motionButtons[0].hidden = true;
   showSettings();
+  touch.wake();
 }
 
 function tell(message: string) {

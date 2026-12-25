@@ -26,6 +26,7 @@
     <main>
       <div class="stage">
         <canvas id="artwork" role="img" aria-label="Your picture drawn with waves"></canvas>
+        <canvas id="touch" aria-hidden="true" hidden></canvas>
         <button id="move" class="move" type="button">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path class="play" d="M7 4.5v15l13-7.5z" />
@@ -57,6 +58,10 @@
             <button id="reset" type="button">Reset</button>
             <button id="back" type="button" aria-disabled="true">Back</button>
           </div>
+          <label class="toggle away" hidden>
+            Move away from me
+            <input id="away" type="checkbox" role="switch" />
+          </label>
           <div id="settings"></div>
         </div>
         <div class="save">

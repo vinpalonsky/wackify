@@ -84,7 +84,9 @@ header p {
   min-height: 0;
   padding: calc(var(--step) * 2) calc(var(--step) * 4);
 }
-#artwork {
+#artwork,
+#touch {
+  grid-area: 1 / 1;
   display: block;
   max-width: 100%;
   max-height: 100%;
@@ -92,6 +94,10 @@ header p {
 }
 #artwork:not([data-ready]) {
   visibility: hidden;
+}
+/* The same drawing, pushed away from the pointer. The artwork below still gets the pointer. */
+#touch {
+  pointer-events: none;
 }
 
 /* Sits on the corner of the artwork, or of the space around it in older browsers. */
@@ -377,6 +383,10 @@ details .group {
   background-position: 100% 0;
 }
 
+.away {
+  margin-bottom: calc(var(--step) * 2);
+}
+
 .choice {
   display: flex;
   flex-wrap: wrap;
@@ -564,7 +574,8 @@ details .group {
     padding: var(--step) calc(var(--step) * 2);
     background: var(--marigold);
   }
-  #artwork {
+  #artwork,
+  #touch {
     max-height: 42dvh;
   }
   .intake {
