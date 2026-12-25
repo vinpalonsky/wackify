@@ -175,11 +175,12 @@ This file holds every idea for the project. Ideas are never deleted; only their 
 - **Result:** each effect has five styles with previews. Surprise me picks a random look with waves or dots, and Reset returns the current effect to its starting settings. A Back button was added to the idea, so a look is not lost by pressing Surprise me once too often. The styles "Big loops" and "Lime print" were tried and left out: the first made photos hard to recognize, and the second was too similar to others.
 
 ### 19. Compare with the original
-- **Status:** proposed
+- **Status:** done (2026-12-25)
 - **Difficulty:** Easy. **Impact:** Medium.
 - **Now:** the mockup shows both images side by side, which wastes space on a phone.
 - **After:** a sliding divider, or pressing and holding, reveals the original image.
 - **Risks:** it must also work with a keyboard.
+- **Result:** a Compare button opens a divider that is dragged with the mouse or finger, or moved with the arrow keys. Pressing and holding was mocked up and left out, because it never shows both pictures at once. The drawing does not move away from the pointer while comparing. On narrow artworks the button is only an icon in the top corner, so it never covers the Move button.
 
 ### 20. Phone layout
 - **Status:** done (2026-12-24)
@@ -319,3 +320,19 @@ This file holds every idea for the project. Ideas are never deleted; only their 
 - **After:** the dots pulse or drift, using the same button, video and GIF as the waves.
 - **Risks:** many small dots changing at once can be tiring to look at, so the movement should be gentle.
 - **Result:** two movements. Drift, the default, moves the dots across while the picture stays in place. Pulse sends a soft ripple out from the center. The movement now also continues when the effect changes. A GIF of the macaw took 2.2 to 2.8 MB.
+
+### 37. Test in Firefox and Safari
+- **Status:** proposed (2026-12-24)
+- **Origin:** noticed while adding movement, video and touch.
+- **Difficulty:** Medium. **Impact:** Medium.
+- **Now:** every test runs only in Chrome.
+- **After:** the browser tests also run in Firefox and in WebKit, the engine inside Safari, and the problems they find are fixed.
+- **Risks:** both browsers are free but a large download, and every publication takes longer. WebKit on Linux is close to Safari, but not the same.
+
+### 38. Try it on real phones
+- **Status:** proposed (2026-12-24)
+- **Origin:** noticed while adding the touch effect.
+- **Difficulty:** Easy. **Impact:** Medium.
+- **Now:** phones are only simulated: their screen size and one finger.
+- **After:** someone uses the site on an Android phone and an iPhone, and what feels wrong is fixed.
+- **Risks:** it needs a person with the phones, and older ones may be too slow for moving pictures.

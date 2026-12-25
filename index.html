@@ -27,7 +27,34 @@
       <div class="stage">
         <canvas id="artwork" role="img" aria-label="Your picture drawn with waves"></canvas>
         <canvas id="touch" aria-hidden="true" hidden></canvas>
-        <button id="move" class="move" type="button">
+        <div id="compare" class="compare" hidden>
+          <canvas id="original" aria-hidden="true"></canvas>
+          <input
+            id="divider"
+            class="unseen"
+            type="range"
+            min="0"
+            max="100"
+            step="2"
+            aria-label="Original picture"
+          />
+          <div class="divider">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14l-7-7zM15 5v14l7-7z" /></svg>
+          </div>
+        </div>
+        <button
+          id="compare-button"
+          class="on-artwork compare-button"
+          type="button"
+          aria-label="Compare with the original"
+          aria-pressed="false"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 5h8v14H3zM13 5h8v14h-8zm2 2v10h4V7z" fill-rule="evenodd" />
+          </svg>
+          <span>Compare</span>
+        </button>
+        <button id="move" class="on-artwork move" type="button">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path class="play" d="M7 4.5v15l13-7.5z" />
             <path class="square" d="M6 6h12v12H6z" />

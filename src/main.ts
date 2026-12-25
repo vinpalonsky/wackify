@@ -1,6 +1,7 @@
 import '@fontsource-variable/shantell-sans/bnce.css';
 import type { Drawing } from './engine/drawing.ts';
 import { paint } from './engine/paint.ts';
+import type { Picture } from './engine/picture.ts';
 import { Renderer } from './engine/renderer.ts';
 import { canMove, defaultsOf, type Filter, type Settings } from './filters/filter.ts';
 import { filterById, filters } from './filters/index.ts';
@@ -9,6 +10,7 @@ import { Luck } from './filters/luck.ts';
 import catUrl from './samples/cat.svg?url';
 import lighthouseUrl from './samples/lighthouse.jpg?url';
 import macawUrl from './samples/macaw.jpg?url';
+import { Compare } from './ui/compare.ts';
 import { loadPicture } from './ui/load.ts';
 import { logoPicture, logoSettings, paintLogo } from './ui/logo.ts';
 import { buildPanel, choiceField } from './ui/panel.ts';
@@ -40,6 +42,7 @@ const settings: Record<string, Settings> = Object.fromEntries(
 );
 let current = filters[0].id;
 let pictureName = 'picture';
+let picture: Picture | null = null;
 let drawing: Drawing | null = null;
 let showPanel: ReturnType<typeof buildPanel>;
 let showStyles: ReturnType<typeof buildStyles>;
@@ -53,6 +56,7 @@ const renderer = new Renderer(
     drawing = result;
     paint(result, artwork, 2);
     touch.wake();
+    if (picture) compare.show(picture);
     artwork.dataset.ready = 'true';
     for (const button of stillButtons) button.disabled = false;
     if (!result.paths.length) tell(NOTHING);
@@ -85,6 +89,13 @@ const touch = new Touch({
   layer: find<HTMLCanvasElement>('touch'),
   paper: () => String(settings[current].paper),
   isMoving: () => mover.motion === 'moving',
+});
+const compare = new Compare({
+  artwork,
+  overlay: find('compare'),
+  original: find<HTMLCanvasElement>('original'),
+  slider: find<HTMLInputElement>('divider'),
+  button: find<HTMLButtonElement>('compare-button'),
 });
 const away = find<HTMLInputElement>('away');
 away.checked = !matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -170,8 +181,9 @@ async function usePicture(source: File | string, name: string) {
   const turn = ++newest;
   tell('');
   try {
-    const picture = await loadPicture(source);
+    const loaded = await loadPicture(source);
     if (turn !== newest) return;
+    picture = loaded;
     pictureName = fileNameFor(name);
     renderer.setPicture(picture);
     renderer.draw(current, settings[current]);

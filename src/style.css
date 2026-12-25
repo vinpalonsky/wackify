@@ -100,10 +100,51 @@ header p {
   pointer-events: none;
 }
 
-/* Sits on the corner of the artwork, or of the space around it in older browsers. */
-.move {
+/* The original picture, up to the divider. */
+.compare {
   position: absolute;
-  right: calc(var(--step) * 5);
+  overflow: hidden;
+  cursor: ew-resize;
+  user-select: none;
+  /* A finger moves the divider sideways, and still scrolls the page up and down. */
+  touch-action: pan-y pinch-zoom;
+}
+/* Anywhere else, focusing it would scroll the original out of place. */
+.compare input {
+  top: 0;
+  left: 0;
+}
+#original {
+  display: block;
+  width: 100%;
+  height: 100%;
+  clip-path: inset(0 calc(100% - var(--at)) 0 0);
+}
+.divider {
+  position: absolute;
+  inset: 0 auto 0 var(--at);
+  display: grid;
+  place-content: center;
+  width: 4px;
+  margin-left: -2px;
+  background: var(--peach);
+  box-shadow: 0 0 0 1px var(--plum);
+}
+.divider svg {
+  width: 2.75rem;
+  padding: 0.5rem;
+  border: 2px solid var(--peach);
+  border-radius: 50%;
+  background: var(--plum);
+  fill: var(--tomato);
+}
+:focus-visible + .divider svg {
+  outline: 3px solid var(--marigold);
+}
+
+/* These sit on the corners of the artwork, or of the space around it in older browsers. */
+.on-artwork {
+  position: absolute;
   bottom: calc(var(--step) * 3);
   display: flex;
   align-items: center;
@@ -112,29 +153,61 @@ header p {
   padding: 0 1.125rem 0 0.75rem;
   border: 2px solid var(--peach);
   border-radius: 99rem;
-  background: linear-gradient(var(--plum-light), var(--plum-light)) 0 / var(--ready, 0%) 100%
-    no-repeat var(--plum);
+  background: var(--plum);
   color: var(--peach);
   font-weight: 700;
   font-size: 1.125rem;
+}
+.on-artwork svg {
+  width: 1.5rem;
+  fill: var(--tomato);
+}
+.compare-button {
+  left: calc(var(--step) * 5);
+}
+.compare-button.narrow {
+  top: calc(var(--step) * 3);
+  bottom: auto;
+  padding: 0 0.5rem;
+}
+.compare-button.narrow span {
+  display: none;
+}
+.compare-button:hover {
+  background: var(--plum-light);
+}
+.compare-button[aria-pressed='true'] {
+  border-color: var(--plum);
+  background: var(--peach);
+  color: var(--plum);
+}
+.move {
+  right: calc(var(--step) * 5);
+  background: linear-gradient(var(--plum-light), var(--plum-light)) 0 / var(--ready, 0%) 100%
+    no-repeat var(--plum);
 }
 @supports (right: anchor(right)) {
   #artwork {
     anchor-name: --artwork;
   }
-  .move {
+  .on-artwork {
     position-anchor: --artwork;
-    right: calc(anchor(right) + var(--step));
     bottom: calc(anchor(bottom) + var(--step));
+  }
+  .compare-button {
+    left: calc(anchor(left) + var(--step));
+  }
+  .compare-button.narrow {
+    top: calc(anchor(top) + var(--step));
+    bottom: auto;
+  }
+  .move {
+    right: calc(anchor(right) + var(--step));
   }
 }
 /* While it gets ready, the background shows the progress instead. */
 .move:not([data-motion='preparing']):hover {
   background-color: var(--plum-light);
-}
-.move svg {
-  width: 1.5rem;
-  fill: var(--tomato);
 }
 .move[data-motion='still'] .square,
 .move:not([data-motion='still']) .play {
