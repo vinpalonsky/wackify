@@ -34,7 +34,14 @@ export interface ChoiceControl<K extends string = string> extends Shared {
   options: Record<K, string>;
 }
 
-export type Control = RangeControl | ColorControl | ToggleControl | ChoiceControl;
+/** Words of the user's own. Styles and surprises leave them alone. */
+export interface TextControl extends Shared {
+  kind: 'text';
+  value: string;
+  maxLength: number;
+}
+
+export type Control = RangeControl | ColorControl | ToggleControl | ChoiceControl | TextControl;
 export type Settings = Record<string, number | string | boolean>;
 type Controls = Record<string, Control>;
 type SettingsOf<C extends Controls> = { [K in keyof C]: C[K]['value'] };
@@ -71,6 +78,11 @@ export const toggle = (options: Omit<ToggleControl, 'kind'>): ToggleControl => (
 export const choice = <K extends string>(
   options: Omit<ChoiceControl<K>, 'kind' | 'value'> & { value: NoInfer<K> },
 ): ChoiceControl<K> => ({ kind: 'choice', ...options });
+
+export const text = (options: Omit<TextControl, 'kind'>): TextControl => ({
+  kind: 'text',
+  ...options,
+});
 
 /** Describes a filter. TypeScript works out the settings from the controls. */
 export const defineFilter = <C extends Controls>(filter: Filter<C>): Filter<C> => filter;
