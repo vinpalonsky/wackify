@@ -16,9 +16,14 @@ function writeName(
 }
 
 /** Draws the logo with solid letters under the pattern, so it stays easy to read. */
-export function paintLogo(drawing: Drawing, canvas: HTMLCanvasElement) {
+export function paintLogo(drawing: Drawing, canvas: HTMLCanvasElement, filter: string) {
   paint(drawing, canvas, 1.5, { background: false });
   const context = canvas.getContext('2d')!;
+  if (filter === 'spiral') {
+    // Its line also crosses the empty space around the name.
+    context.globalCompositeOperation = 'destination-in';
+    writeName(context, '#000000');
+  }
   context.globalCompositeOperation = 'destination-over';
   writeName(context, '#ffffff');
 }
@@ -48,6 +53,17 @@ export function logoSettings(filter: string, settings: Settings): Settings {
       spacing: between(Number(settings.spacing) * 0.7, 6, 10),
       size: between(settings.size, 80, 115),
       style: 'size',
+    };
+  if (filter === 'letters') return { ...settings, ...inks, size: 11, thickness: 110 };
+  if (filter === 'spiral') return { ...settings, ...inks, gap: 6, thickness: 115 };
+  if (filter === 'pen')
+    return {
+      ...settings,
+      ...inks,
+      gap: between(settings.gap, 4, 6),
+      thickness: between(settings.thickness, 1.5, 2.5),
+      outline: true,
+      detail: 60,
     };
   return {
     ...settings,

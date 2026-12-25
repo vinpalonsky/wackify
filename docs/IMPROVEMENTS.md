@@ -121,11 +121,12 @@ This file holds every idea for the project. Ideas are never deleted; only their 
 - **Result:** the page opens still, and one button starts and stops the movement. The waves travel together or in opposite ways. Chrome saves MP4; browsers that cannot do that save WebM. A GIF took 0.7 MB for the cat and 3.3 MB for the macaw filled with waves. Creating it uses the free `gifenc` package. Firefox, Safari and real phones have not been tested.
 
 ### 12. More effects
-- **Status:** proposed
+- **Status:** done (2026-12-25)
 - **Difficulty:** Medium. **Impact:** Medium.
 - **Now:** only waves and dots are planned.
 - **After:** the app adds an image made of letters, one continuous spiral line, and crossed pen strokes (cross-hatching).
 - **Risks:** this depends on idea 5 and should wait until the first two effects look good.
+- **Result:** Letters, Spiral and Pen, each with five styles, a place in Surprise me and its own movement. Letters uses words chosen by the user and an alphabet of simple pen lines made for the app, so no font license is needed. Small details, such as eyes, get lost in letters. A wavy version of the spiral was tried and left out, because photos with little contrast almost disappeared in it. With picture colors, an SVG file can reach 1.5 MB, and a GIF of the spiral 4.6 MB.
 
 ### 13. Draw your own picture
 - **Status:** proposed
