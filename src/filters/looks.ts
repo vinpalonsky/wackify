@@ -2,13 +2,16 @@ import { defaultsOf, type Filter, type Settings } from './filter.ts';
 import type { Luck } from './luck.ts';
 
 /**
- * A complete look replaces every setting except the movement, which stays as it was.
+ * A complete look replaces every setting except the movement and the user's own words.
  * Colors that the filter does not use, such as a second ink, are left out.
  */
 const complete = (filter: Filter, changes: Partial<Settings>) =>
   Object.fromEntries(
     Object.entries({ ...defaultsOf(filter), ...changes }).filter(
-      ([key]) => key in filter.controls && !filter.controls[key].motion,
+      ([key]) =>
+        key in filter.controls &&
+        !filter.controls[key].motion &&
+        filter.controls[key].kind !== 'text',
     ),
   ) as Settings;
 

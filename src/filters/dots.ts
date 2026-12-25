@@ -1,5 +1,5 @@
-import { colorAt, darknessAt } from '../engine/picture.ts';
-import { PathsByColor, colorControls, inks, isDark, mixColors, surpriseColors } from './colors.ts';
+import { colorAt } from '../engine/picture.ts';
+import { PathsByColor, colorControls, inkNeeded, inks, mixColors, surpriseColors } from './colors.ts';
 import { choice, defineFilter, range } from './filter.ts';
 
 const short = (n: number) => Math.round(n * 10) / 10;
@@ -70,7 +70,7 @@ export const dots = defineFilter({
   draw(picture, s, turn) {
     const { width, height } = picture;
     const groups = new PathsByColor();
-    const darkPaper = isDark(s.paper);
+    const toneAt = inkNeeded(picture, s.paper);
     const biggest = s.spacing * 0.6 * (s.size / 100);
     const angle = (s.angle * Math.PI) / 180;
     const cos = Math.cos(angle);
@@ -89,8 +89,7 @@ export const dots = defineFilter({
         const y = height / 2 + ((column + drift) * sin + row * cos) * s.spacing;
         if (x < -margin || y < -margin || x > width + margin || y > height + margin) continue;
 
-        const dark = darknessAt(picture, x, y);
-        const tone = darkPaper ? 1 - dark : dark;
+        const tone = toneAt(x, y);
         if (tone < 0.04) continue;
 
         const own = s.colors === 'photo' ? colorAt(picture, x, y) : s.ink;

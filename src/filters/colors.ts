@@ -1,4 +1,5 @@
 import type { DrawingPath } from '../engine/drawing.ts';
+import { darknessAt, type Picture } from '../engine/picture.ts';
 import { choice, color } from './filter.ts';
 import type { Luck } from './luck.ts';
 
@@ -50,6 +51,15 @@ const channels = (hex: string) =>
 export function isDark(hex: string): boolean {
   const [r, g, b] = channels(hex);
   return 0.299 * r + 0.587 * g + 0.114 * b < 110;
+}
+
+/** How much ink a point needs, from 0 to 1. On dark paper the light areas get the ink. */
+export function inkNeeded(picture: Picture, paper: string) {
+  const darkPaper = isDark(paper);
+  return (x: number, y: number) => {
+    const dark = darknessAt(picture, x, y);
+    return darkPaper ? 1 - dark : dark;
+  };
 }
 
 /** How different two colors are, from 0 to about 440. */

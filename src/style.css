@@ -456,6 +456,24 @@ details .group {
   background-position: 100% 0;
 }
 
+.text {
+  display: grid;
+  gap: 0.25rem;
+}
+.text input {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0 0.875rem;
+  border: 2px solid var(--plum-light);
+  border-radius: 0.75rem;
+  background: var(--plum-soft);
+  color: var(--peach);
+}
+.text input::placeholder {
+  color: var(--peach);
+  opacity: 0.6;
+}
+
 .away {
   margin-bottom: calc(var(--step) * 2);
 }
@@ -504,9 +522,20 @@ details .group {
   color: var(--plum);
   font-weight: 700;
 }
+/* Three effects in the first row and two in the second. */
+.effects .choice {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+}
+.effects .choice label {
+  grid-column: span 2;
+}
+.effects .choice label:nth-of-type(n + 4) {
+  grid-column: span 3;
+}
 .effects .choice span {
-  min-height: 3rem;
-  font-size: 1.375rem;
+  min-height: 2.75rem;
+  font-size: 1.25rem;
   font-weight: 700;
 }
 .effects legend,

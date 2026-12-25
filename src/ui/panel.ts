@@ -62,6 +62,23 @@ function colorField(key: string, control: Control, change: OnChange): Field {
   };
 }
 
+function textField(
+  key: string,
+  { label, maxLength, value: example }: Control & { kind: 'text' },
+  change: OnChange,
+): Field {
+  const input = element('input', { type: 'text', maxLength, placeholder: example });
+  input.autocomplete = 'off';
+  input.addEventListener('input', () => change({ [key]: input.value }));
+  return {
+    root: element('label', { className: 'text' }, label, input),
+    show: (value) => {
+      // Writing the same text again would move the cursor to the end.
+      if (input.value !== value) input.value = String(value);
+    },
+  };
+}
+
 /** A row of options where exactly one is picked. */
 export function choiceField(
   key: string,
@@ -93,6 +110,8 @@ function fieldFor(key: string, control: Control, change: OnChange): Field {
       return toggleField(key, control, change);
     case 'color':
       return colorField(key, control, change);
+    case 'text':
+      return textField(key, control, change);
     case 'choice':
       return choiceField(key, control.label, control.options, change);
   }

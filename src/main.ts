@@ -66,7 +66,7 @@ const renderer = new Renderer(
 );
 const logoRenderer = new Renderer(
   newWorker(),
-  (result) => paintLogo(result, logo),
+  (result) => paintLogo(result, logo, current),
   () => {},
 );
 
@@ -146,7 +146,7 @@ function change(changes: Settings) {
 function useFilter(id: string) {
   current = id;
   const filter = filterById(id);
-  artwork.setAttribute('aria-label', `Your picture drawn with ${filter.name.toLowerCase()}`);
+  artwork.setAttribute('aria-label', `Your picture drawn with the ${filter.name} effect`);
   showPanel = buildPanel(find('settings'), filter, change);
   showStyles = buildStyles(find('styles'), filter, (name) =>
     useLook(filter, styleSettings(filter, name)),

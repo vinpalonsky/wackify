@@ -30,6 +30,9 @@ const problems = (filter: Filter, settings: Settings) =>
     return problem ? [`${key}: ${value} ${problem}`] : [];
   });
 
+const lookOf = ({ controls }: Filter) =>
+  Object.keys(controls).filter((key) => !controls[key].motion && controls[key].kind !== 'text');
+
 describe.each(filters.map((filter) => [filter.name, filter] as const))('%s', (_, filter) => {
   const styles = Object.keys(filter.styles ?? {});
 
@@ -40,8 +43,8 @@ describe.each(filters.map((filter) => [filter.name, filter] as const))('%s', (_,
     expect(new Set(all.map((settings) => JSON.stringify(settings))).size).toBe(styles.length);
   });
 
-  test('a style sets everything except the movement', () => {
-    const expected = Object.keys(filter.controls).filter((key) => !filter.controls[key].motion);
+  test('a style sets everything except the movement and the words', () => {
+    const expected = lookOf(filter);
     for (const name of styles)
       expect(Object.keys(styleSettings(filter, name)).sort()).toEqual(expected.sort());
   });
@@ -61,7 +64,7 @@ test('random looks are valid, varied and easy to see', () => {
     const { filter, settings } = surprise(filters, luck);
     expect(problems(filter, settings)).toEqual([]);
     expect(Object.keys(settings).sort()).toEqual(
-      Object.keys(filter.controls).filter((key) => !filter.controls[key].motion).sort(),
+      lookOf(filter).sort(),
     );
     if (settings.colors === 'ink')
       expect(difference(String(settings.ink), String(settings.paper))).toBeGreaterThan(150);
@@ -69,6 +72,7 @@ test('random looks are valid, varied and easy to see', () => {
     seen.add(JSON.stringify(settings));
     used.add(filter.id);
   }
-  expect(seen.size).toBeGreaterThan(2500);
+  // Simple effects have fewer different looks, so some repeat.
+  expect(seen.size).toBeGreaterThan(2000);
   expect([...used].sort()).toEqual(filters.map(({ id }) => id).sort());
 });
