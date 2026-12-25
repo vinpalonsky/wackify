@@ -54,7 +54,9 @@ export function logoSettings(filter: string, settings: Settings): Settings {
       size: between(settings.size, 80, 115),
       style: 'size',
     };
-  if (filter === 'letters') return { ...settings, ...inks, size: 11, thickness: 110 };
+  // Other words could have spaces, which would leave gaps in the name.
+  if (filter === 'letters')
+    return { ...settings, ...inks, text: 'WACKIFY', size: 11, thickness: 110 };
   if (filter === 'spiral') return { ...settings, ...inks, gap: 6, thickness: 115 };
   if (filter === 'pen')
     return {
