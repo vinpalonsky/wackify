@@ -17,6 +17,7 @@ Wackify redraws any picture with waves or dots. It finds the edges of the shapes
 - **Waves:** change the detail, frequency, height and thickness. Use one or two waves, shift them against each other, and fill the shapes with more waves.
 - **Movement:** press Move and the waves travel along the edges, together or in opposite ways. Dots drift across the picture or pulse in a soft ripple. Save the result as a video of about 3 seconds or as a GIF that repeats without a jump.
 - **Touch:** the lines and dots move away from the mouse or finger, and spring back when it leaves. Saved files stay as they were. The switch "Move away from me" turns it off.
+- **Compare:** press Compare and drag the divider to see the original picture next to the drawing. It also works with the arrow keys, and while the drawing moves.
 - **Dots:** darker areas get bigger or stronger dots. Change the spacing, size, angle and shape.
 - **Colors:** pick a palette, choose your own inks and paper, or use the colors of the picture.
 - Save a PNG (a normal image, 3200 pixels on its long side) or an SVG (stays sharp at any size).
