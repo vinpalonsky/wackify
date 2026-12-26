@@ -143,6 +143,11 @@ This file holds every idea for the project. Ideas are never deleted; only their 
 - **Now:** only still images are planned.
 - **After:** the effect is applied to the webcam in real time, and the user can take a picture.
 - **Risks:** it needs camera permission and very fast processing. Edges can flicker between frames.
+- **Analysis (2026-12-25):** it can work, with a smaller picture and calmer waves. Measured with a simulated camera (a moving photo with noise) on a laptop, and again with its processor slowed down 4 times to imitate a phone. A real camera and a real phone were not tested.
+  - The current code is too slow for Waves and Pen: about 6 frames per second at the normal size of 800 pixels. Dots, Letters and Spiral reach 23 to 43.
+  - With pictures of 480 pixels, edges from brightness instead of three colors, and two frames in progress at once, Waves takes 34 ms per frame, close to 30 per second. With the slow processor, 320 pixels give about 13 per second.
+  - Waves flicker badly today: every line starts at its strongest pixel, and noise changes which one that is. Mixing each frame with the ones before, one wave size for all lines, and continuing the phase of the frame before cut the flicker on a still scene from 100% to 18% of the ink. Dots need only the mixing. Its cost: during fast movements the mixed picture is blurry, and some lines disappear until it is still again.
+  - Pen stays too slow on phones, about 5 per second at best.
 
 ---
 
