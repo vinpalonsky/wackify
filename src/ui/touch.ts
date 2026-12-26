@@ -17,11 +17,13 @@ void main() {
  * Every point moves straight away from the pointer, less and less with the distance.
  * For each pixel this looks for the point that was moved there. It cannot be calculated
  * directly, so it guesses and improves the guess. Next to the pointer only paper is left.
+ * An image behind the lines stays in place: only what looks different from it is moved.
  */
 const PUSH = `
 precision highp float;
 varying vec2 place;
-uniform sampler2D artwork;
+uniform sampler2D artwork, backdrop;
+uniform bool hasBackdrop;
 uniform vec2 size, pointer;
 uniform vec3 paper;
 uniform float push, reach;
@@ -32,7 +34,13 @@ void main() {
   vec2 from = now > 0. ? pointer + away / now * before : pointer;
   float edge = max(push, 0.) * .3;
   float shown = edge > 0. ? smoothstep(0., edge, before) : 1.;
-  gl_FragColor = vec4(mix(paper, texture2D(artwork, from / size).rgb, shown), 1);
+  vec3 moved = texture2D(artwork, from / size).rgb;
+  vec3 under = paper;
+  if (hasBackdrop) {
+    under = texture2D(backdrop, place).rgb;
+    shown *= smoothstep(.04, .16, distance(moved, texture2D(backdrop, from / size).rgb));
+  }
+  gl_FragColor = vec4(mix(under, moved, shown), 1);
 }`;
 
 interface Options {
@@ -40,6 +48,8 @@ interface Options {
   /** A canvas exactly on top of the artwork. The artwork itself never changes. */
   layer: HTMLCanvasElement;
   paper: () => string;
+  /** The image behind the lines, if there is one. */
+  backdrop: () => ImageBitmap | undefined;
   /** Whether the artwork changes all the time. */
   isMoving: () => boolean;
 }
@@ -58,6 +68,7 @@ export class Touch {
   private request = 0;
   private before = 0;
   private isOn = false;
+  private loadedBackdrop: ImageBitmap | undefined;
 
   constructor(options: Options) {
     this.options = options;
@@ -139,13 +150,21 @@ export class Touch {
   }
 
   private draw() {
-    const { artwork, layer, paper } = this.options;
+    const { artwork, layer, paper, backdrop } = this.options;
     const gl = this.gl!;
     if (gl.isContextLost()) return;
     if (layer.width !== artwork.width) layer.width = artwork.width;
     if (layer.height !== artwork.height) layer.height = artwork.height;
     gl.viewport(0, 0, layer.width, layer.height);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, artwork);
+    const image = backdrop();
+    if (image && image !== this.loadedBackdrop) {
+      gl.activeTexture(gl.TEXTURE1);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, image);
+      gl.activeTexture(gl.TEXTURE0);
+      this.loadedBackdrop = image;
+    }
+    gl.uniform1i(this.uniforms.hasBackdrop, image ? 1 : 0);
 
     const { size, pointer, push, reach } = this.uniforms;
     const color = Number.parseInt(paper().slice(1), 16);
@@ -176,7 +195,7 @@ export class Touch {
     }
     gl.linkProgram(program);
     gl.useProgram(program);
-    for (const name of ['size', 'pointer', 'paper', 'push', 'reach'])
+    for (const name of ['size', 'pointer', 'paper', 'push', 'reach', 'backdrop', 'hasBackdrop'])
       this.uniforms[name] = gl.getUniformLocation(program, name);
 
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
@@ -185,9 +204,15 @@ export class Touch {
     gl.enableVertexAttribArray(corner);
     gl.vertexAttribPointer(corner, 2, gl.FLOAT, false, 0, 0);
 
-    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    // The artwork is the first texture, and stays the active one.
+    for (const unit of [gl.TEXTURE1, gl.TEXTURE0]) {
+      gl.activeTexture(unit);
+      gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    }
+    gl.uniform1i(this.uniforms.backdrop, 1);
+    this.loadedBackdrop = undefined;
   }
 }

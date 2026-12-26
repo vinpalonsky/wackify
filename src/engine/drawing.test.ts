@@ -13,6 +13,15 @@ test('a line needs at least two points', () => {
   expect(linePath([3, 3], false)).toBe('');
 });
 
+test('the SVG can have an image behind the lines, in place of the paper', () => {
+  const svg = toSvg(
+    { width: 40, height: 30, background: '#ffffff', paths: [{ d: 'M0 0L9 9', stroke: '#ff0000' }] },
+    'data:image/jpeg;base64,AAAA',
+  );
+  expect(svg).toContain('<image width="40" height="30" preserveAspectRatio="none" href="data:image/jpeg;base64,AAAA"/>');
+  expect(svg.indexOf('<image')).toBeLessThan(svg.indexOf('<path'));
+});
+
 test('the SVG keeps the size, background, strokes and fills of the drawing', () => {
   const svg = toSvg({
     width: 40,

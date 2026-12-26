@@ -12,6 +12,8 @@ export interface Drawing {
   height: number;
   background: string;
   paths: DrawingPath[];
+  /** An image in place of the background color. */
+  backdrop?: ImageBitmap;
 }
 
 const short = (n: number) => Math.round(n * 10) / 10;
@@ -24,7 +26,8 @@ export function linePath(points: ArrayLike<number>, closed: boolean): string {
   return closed ? d + 'Z' : d;
 }
 
-export function toSvg({ width, height, background, paths }: Drawing): string {
+/** The backdrop is an image written as a data address, because an SVG is only text. */
+export function toSvg({ width, height, background, paths }: Drawing, backdrop?: string): string {
   const shapes = paths.map(({ d, stroke, width: lineWidth, fill }) =>
     stroke
       ? `<path d="${d}" fill="none" stroke="${stroke}" stroke-width="${lineWidth ?? 1}"/>`
@@ -32,7 +35,9 @@ export function toSvg({ width, height, background, paths }: Drawing): string {
   );
   return [
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" stroke-linecap="round" stroke-linejoin="round">`,
-    `<rect width="${width}" height="${height}" fill="${background}"/>`,
+    backdrop
+      ? `<image width="${width}" height="${height}" preserveAspectRatio="none" href="${backdrop}"/>`
+      : `<rect width="${width}" height="${height}" fill="${background}"/>`,
     ...shapes,
     '</svg>',
   ].join('\n');

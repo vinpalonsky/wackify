@@ -184,15 +184,15 @@ test('the tools fit, are easy to press, and a finger draws without scrolling', a
   const tools = page.getByRole('group', { name: 'Drawing tools' });
   const room = (await tools.boundingBox())!;
   const items = tools.locator('button, label');
-  expect(await items.count()).toBe(13);
-  for (const item of await items.all()) {
+  expect(await items.filter({ visible: true }).count()).toBe(15);
+  for (const item of await items.filter({ visible: true }).all()) {
     const box = (await item.boundingBox())!;
     expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(40);
     expect(box.x).toBeGreaterThanOrEqual(room.x);
     expect(box.x + box.width).toBeLessThanOrEqual(room.x + room.width);
   }
-  // On a computer, all of them are in one row.
-  if (page.viewportSize()!.width > 1000) expect(room.height).toBeLessThan(80);
+  // On a computer they take two rows: the brush, and the background.
+  if (page.viewportSize()!.width > 1000) expect(room.height).toBeLessThan(130);
   // The sheet lies exactly on the artwork.
   const [paper, art] = [await sheet(page).boundingBox(), await page.locator('#artwork').boundingBox()];
   expect(paper).toEqual(art);

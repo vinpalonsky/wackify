@@ -16,6 +16,10 @@ export function paint(
     context.fillStyle = drawing.background;
     context.fillRect(0, 0, canvas.width, canvas.height);
   }
+  if (background && drawing.backdrop) {
+    context.imageSmoothingQuality = 'high';
+    context.drawImage(drawing.backdrop, 0, 0, canvas.width, canvas.height);
+  }
   context.scale(scale, scale);
   context.lineCap = 'round';
   context.lineJoin = 'round';

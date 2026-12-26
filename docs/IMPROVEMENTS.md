@@ -135,7 +135,7 @@ This file holds every idea for the project. Ideas are never deleted; only their 
 - **Now:** `drawing-to-svg` lets people draw with the mouse, but only as a separate desktop program.
 - **After:** people without a suitable image can draw in the page and see the drawing become waves.
 - **Risks:** it adds a second way to start, which could distract from uploading an image.
-- **Result:** a "Draw your own" button opens a white page on the artwork. Each line turns into the chosen effect about 0.3 seconds after it is lifted. Closed shapes are filled, because filled shapes gave the cleanest waves in the tests, and thinner brushes than the smallest one turned into a tangle. The drawing is lost when the page closes, and it cannot be made with the keyboard. Drawing on top of a photo was left out.
+- **Result:** a "Draw your own" button opens a white page on the artwork. Each line turns into the chosen effect about 0.3 seconds after it is lifted. Closed shapes are filled, because filled shapes gave the cleanest waves in the tests, and thinner brushes than the smallest one turned into a tangle. The drawing is lost when the page closes, and it cannot be made with the keyboard. Drawing on top of a photo was left out, and came later with idea 39.
 
 ### 14. Live camera
 - **Status:** proposed
@@ -143,6 +143,11 @@ This file holds every idea for the project. Ideas are never deleted; only their 
 - **Now:** only still images are planned.
 - **After:** the effect is applied to the webcam in real time, and the user can take a picture.
 - **Risks:** it needs camera permission and very fast processing. Edges can flicker between frames.
+- **Analysis (2026-12-25):** it can work, with a smaller picture and calmer waves. Measured with a simulated camera (a moving photo with noise) on a laptop, and again with its processor slowed down 4 times to imitate a phone. A real camera and a real phone were not tested.
+  - The current code is too slow for Waves and Pen: about 6 frames per second at the normal size of 800 pixels. Dots, Letters and Spiral reach 23 to 43.
+  - With pictures of 480 pixels, edges from brightness instead of three colors, and two frames in progress at once, Waves takes 34 ms per frame, close to 30 per second. With the slow processor, 320 pixels give about 13 per second.
+  - Waves flicker badly today: every line starts at its strongest pixel, and noise changes which one that is. Mixing each frame with the ones before, one wave size for all lines, and continuing the phase of the frame before cut the flicker on a still scene from 100% to 18% of the ink. Dots need only the mixing. Its cost: during fast movements the mixed picture is blurry, and some lines disappear until it is still again.
+  - Pen stays too slow on phones, about 5 per second at best.
 
 ---
 
@@ -340,3 +345,12 @@ This file holds every idea for the project. Ideas are never deleted; only their 
 - **Now:** phones are only simulated: their screen size and one finger.
 - **After:** someone uses the site on an Android phone and an iPhone, and what feels wrong is fixed.
 - **Risks:** it needs a person with the phones, and older ones may be too slow for moving pictures.
+
+### 39. A background for your own drawing
+- **Status:** done (2026-12-25)
+- **Difficulty:** Medium. **Impact:** Medium.
+- **Now:** a hand drawing is always on a white page.
+- **After:** the user can put a color or an image behind the lines.
+- **Risks:** busy photos make thin waves hard to see.
+- **Result:** the drawing tools have a second row with a color and an image. The image stays as it is at first, also in the videos and files and when the pointer moves the lines. "Effect on the image" turns it into waves together with the lines. The page takes the shape of the image, and earlier lines move along to fit. Lines drawn by hand are now a little stronger in Dots, Letters, Spiral and Pen, so that every color can be seen on any background.
+

@@ -86,7 +86,7 @@ test.describe('in a Spanish browser', () => {
     page.evaluate(() => {
       const wrong: string[] = [];
       for (const item of document.querySelectorAll<HTMLElement>(
-        'button, .choose, .choice span, .toggle, .range label, .color',
+        'button, .choose, .choice span, .toggle, .range label, .color, .backdrop label',
       )) {
         const box = item.getBoundingClientRect();
         if (!box.width || item.closest('.unseen')) continue;

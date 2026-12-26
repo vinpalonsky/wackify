@@ -1,4 +1,4 @@
-import { blur, type Picture } from './picture.ts';
+import { blur, onWhite, type Picture } from './picture.ts';
 
 /** A smooth line along the border of a shape, with a point about every pixel. */
 export interface Edge {
@@ -43,7 +43,7 @@ function findRidges({ width, height, data }: Picture, passes: number): Float32Ar
 
   for (let c = 0; c < 3; c++) {
     const raw = new Float32Array(size);
-    for (let i = 0; i < size; i++) raw[i] = data[i * 4 + c];
+    for (let i = 0; i < size; i++) raw[i] = onWhite(data, i, c);
     const v = blur(raw, width, height, passes);
     for (let y = 1; y < height - 1; y++) {
       for (let x = 1; x < width - 1; x++) {

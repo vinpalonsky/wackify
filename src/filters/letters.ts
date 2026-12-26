@@ -1,7 +1,7 @@
 import { linePath } from '../engine/drawing.ts';
 import { colorAt, darknessAt, type Picture } from '../engine/picture.ts';
 import { alphabet } from './alphabet.ts';
-import { PathsByColor, colorControls, inks, isDark, surpriseColors } from './colors.ts';
+import { PathsByColor, colorControls, inks, inkNeeded, isDark, surpriseColors } from './colors.ts';
 import { defineFilter, range, text } from './filter.ts';
 
 const NAME = 'WACKIFY';
@@ -65,6 +65,7 @@ export const letters = defineFilter({
     const words = [...cleanWords(s.text)];
     const contrast = contrastOf(picture);
     const darkPaper = isDark(s.paper);
+    const drawnTone = picture.seeThrough && inkNeeded(picture, s.paper);
     const levels = new Map<number, PathsByColor>();
     const across = s.size * 0.82;
     const down = s.size * 1.12;
@@ -86,7 +87,8 @@ export const letters = defineFilter({
 
         const [middleX, middleY] = [x + letterWidth / 2, y + letterHeight / 2];
         const dark = contrast(darknessAt(picture, middleX, middleY));
-        const tone = darkPaper ? 1 - dark : dark;
+        const photoTone = darkPaper ? 1 - dark : dark;
+        const tone = drawnTone ? drawnTone(middleX, middleY) : photoTone;
         if (tone < 0.05) continue;
         const level = Math.max(1, Math.round(tone ** 1.3 * LEVELS));
         const color = s.colors === 'photo' ? colorAt(picture, middleX, middleY) : s.ink;

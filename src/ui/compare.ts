@@ -17,6 +17,7 @@ const NARROW = 400;
 export class Compare {
   private readonly options: Options;
   private picture: Picture | null = null;
+  private paper = '';
 
   constructor(options: Options) {
     this.options = options;
@@ -53,14 +54,22 @@ export class Compare {
   }
 
   /** Call it together with the drawing of a picture, so both change at the same time. */
-  show(picture: Picture) {
-    if (picture === this.picture) return;
+  show(picture: Picture, paper: string) {
+    if (picture === this.picture && (paper === this.paper || !picture.seeThrough)) return;
     this.picture = picture;
+    this.paper = paper;
     const { original } = this.options;
     original.width = picture.width;
     original.height = picture.height;
     const pixels = new ImageData(new Uint8ClampedArray(picture.data), picture.width, picture.height);
-    original.getContext('2d')!.putImageData(pixels, 0, 0);
+    const context = original.getContext('2d')!;
+    context.putImageData(pixels, 0, 0);
+    if (!picture.seeThrough) return;
+    // A page drawn by hand lies on its own color or image.
+    context.globalCompositeOperation = 'destination-over';
+    context.fillStyle = paper;
+    if (picture.backdrop) context.drawImage(picture.backdrop, 0, 0, original.width, original.height);
+    else context.fillRect(0, 0, original.width, original.height);
   }
 
   private divideAt(percent: number) {
