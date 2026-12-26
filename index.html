@@ -27,6 +27,7 @@
       <div class="stage">
         <canvas id="artwork" role="img" aria-label="Your picture drawn with the Waves effect"></canvas>
         <canvas id="touch" aria-hidden="true" hidden></canvas>
+        <canvas id="sketch" role="img" aria-label="Page to draw on" hidden></canvas>
         <div id="compare" class="compare" hidden>
           <canvas id="original" aria-hidden="true"></canvas>
           <input
@@ -68,11 +69,13 @@
           <input id="file" class="unseen" type="file" accept="image/*" />
           Choose a picture
         </label>
+        <button id="draw" class="choose" type="button">Draw your own</button>
         <div id="samples" class="samples" role="group" aria-label="Samples"></div>
         <p class="hint">
           <span class="needs-mouse">You can also drop or paste one.</span>
           Your picture stays on your device.
         </p>
+        <div id="tools" class="tools" role="group" aria-label="Drawing tools" hidden></div>
         <p id="problem" class="problem" role="alert"></p>
       </section>
 

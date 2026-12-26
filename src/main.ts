@@ -15,6 +15,7 @@ import { loadPicture } from './ui/load.ts';
 import { logoPicture, logoSettings, paintLogo } from './ui/logo.ts';
 import { buildPanel, choiceField } from './ui/panel.ts';
 import { Mover, type Motion } from './ui/mover.ts';
+import { Sketch } from './ui/sketch.ts';
 import { buildStyles } from './ui/styles.ts';
 import { Touch } from './ui/touch.ts';
 import { fileNameFor, saveGif, savePng, saveSvg, saveVideo, videoFormat } from './ui/save.ts';
@@ -59,7 +60,8 @@ const renderer = new Renderer(
     if (picture) compare.show(picture);
     artwork.dataset.ready = 'true';
     for (const button of stillButtons) button.disabled = false;
-    if (!result.paths.length) tell(NOTHING);
+    if (sketch.isOpen) sketch.settle();
+    if (!result.paths.length && !sketch.isOpen) tell(NOTHING);
     else if (problem.textContent === NOTHING) tell('');
   },
   () => tell('This drawing did not work out. Change a setting to try again.'),
@@ -100,7 +102,7 @@ const compare = new Compare({
 const away = find<HTMLInputElement>('away');
 away.checked = !matchMedia('(prefers-reduced-motion: reduce)').matches;
 away.closest('label')!.hidden = !touch.works;
-away.addEventListener('change', () => (touch.on = away.checked));
+away.addEventListener('change', () => (touch.on = away.checked && !sketch.isOpen));
 touch.on = away.checked;
 
 function showSettings() {
@@ -177,21 +179,72 @@ function goBack() {
 }
 
 let newest = 0;
+function showPicture(shown: Picture, name: string) {
+  newest++;
+  tell('');
+  picture = shown;
+  pictureName = fileNameFor(name);
+  renderer.setPicture(picture);
+  renderer.draw(current, settings[current]);
+  mover.setPicture(picture);
+}
+
 async function usePicture(source: File | string, name: string) {
+  stopDrawing();
   const turn = ++newest;
   tell('');
   try {
     const loaded = await loadPicture(source);
     if (turn !== newest) return;
-    picture = loaded;
-    pictureName = fileNameFor(name);
-    renderer.setPicture(picture);
-    renderer.draw(current, settings[current]);
-    mover.setPicture(picture);
+    showPicture(loaded, name);
   } catch {
     if (turn === newest)
       tell(`“${name}” could not be opened as a picture. Try a JPG, PNG or WebP.`);
   }
+}
+
+/** Drawing a picture by hand, on a white page in place of the artwork. */
+const sketch = new Sketch({
+  sheet: find<HTMLCanvasElement>('sketch'),
+  tools: find('tools'),
+  change: (page) => {
+    drawnPage = page;
+    showPicture(page, 'My drawing');
+  },
+  done: finishDrawing,
+});
+const drawButton = find<HTMLButtonElement>('draw');
+let drawnPage: Picture | null = null;
+/** What to go back to if the page stays empty. */
+let beforeDrawing: { picture: Picture | null; name: string } = { picture: null, name: '' };
+let looksBefore = 0;
+
+drawButton.addEventListener('click', () => {
+  mover.stop();
+  compare.close();
+  touch.on = false;
+  // With the user's own inks, a red brush could come out blue.
+  useLook(filterById(current), { colors: 'photo', paper: '#ffffff' });
+  looksBefore = earlier.length;
+  if (picture !== drawnPage) beforeDrawing = { picture, name: pictureName };
+  document.body.classList.add('drawing');
+  sketch.open();
+});
+
+function stopDrawing() {
+  if (!sketch.isOpen) return;
+  sketch.close();
+  document.body.classList.remove('drawing');
+  touch.on = away.checked;
+}
+
+function finishDrawing() {
+  stopDrawing();
+  drawButton.focus();
+  // Nobody wants to keep an empty page.
+  if (!sketch.isEmpty || !beforeDrawing.picture) return;
+  if (earlier.length === looksBefore) goBack();
+  showPicture(beforeDrawing.picture, beforeDrawing.name);
 }
 
 const useFile = (file: File | undefined) => file && usePicture(file, file.name);
