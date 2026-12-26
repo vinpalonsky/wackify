@@ -18,6 +18,7 @@ Wackify redraws any picture with waves, dots, your own words, a spiral or pen st
 
 - Choose, drop or paste a picture, or try a sample. The result appears by itself and follows every change.
 - **Draw your own:** draw a picture on an empty page, with six colors and three brushes. Each line becomes waves, or any other effect, when you lift the mouse or finger. Closed shapes are filled with color. Put a color or an image behind the lines; a switch gives the image the effect too. The drawing is not kept when the page closes, so save the result.
+- **Camera:** see yourself as moving waves or dots, and press Take the picture to keep a moment as a normal picture. The browser asks for permission first. Nothing is recorded or sent, and the camera turns off when you take the picture or cancel.
 - **Styles:** pick a ready-made look for each effect, or press Surprise me for a random one. Back returns to the look before it, and Reset to the starting settings.
 - **Waves:** change the detail, frequency, height and thickness. Use one or two waves, shift them against each other, and fill the shapes with more waves.
 - **Shape:** in Waves, and in the outlines of Pen, a slider takes the shapes from soft blobs to the exact outline. While the drawing moves, a switch makes them melt and form again.
@@ -96,7 +97,7 @@ Every text is written in English in the code. Add its Spanish version to `src/ui
 
 To make a filter move, add a `speed` setting with `motion: true`, and the page shows the Move button. `draw` then gets a third value, `turn`: the moment of the loop, from 0 to 1. Both ends must look the same, so the loop repeats without a jump. `src/filters/dots.ts` has two examples. Settings with `motion: true` appear only while the drawing moves.
 
-Two more parts are optional. `styles` lists ready-made looks by name, and the page draws a preview of each. `surprise` returns random settings for the Surprise me button; keep its limits narrow, so every result looks good.
+Three more parts are optional. `shrink` makes a filter work with the camera: it returns settings that give the same pattern on a smaller picture. Only add it to filters that draw in less than about 40 milliseconds. `styles` lists ready-made looks by name, and the page draws a preview of each. `surprise` returns random settings for the Surprise me button; keep its limits narrow, so every result looks good.
 
 There are five kinds of setting: `range`, `color`, `toggle`, `choice` and `text`. Styles and surprises never change a `text`, because the words belong to the user. Any of them can use `more: true` to go under "More options", or `showWhen` to appear only when it makes sense. The colors in `colorControls` work with the palettes and carry over between filters. To also offer the colors of the picture, add `colors: colorControls.colors` and use `colorAt` when it is `'photo'`.
 
@@ -108,6 +109,7 @@ There are five kinds of setting: `range`, `color`, `toggle`, `choice` and `text`
 4. The filter returns a list of SVG paths. The screen, the PNG and the SVG are all made from that same list.
 5. To move, `src/engine/loop.ts` prepares the 24 frames of one loop with several background workers, and `src/ui/motion.ts` replays them. That keeps busy pictures smooth.
 6. To move away from the pointer, `src/ui/touch.ts` stretches the finished image on a layer above the artwork, using WebGL (drawing with the graphics card). It works for every filter, and takes the same time for simple and busy pictures. Without a graphics card it would be slow, so the switch is hidden.
+7. With the camera, `src/ui/camera.ts` sends a small frame to a background worker each time the last one is ready. `src/engine/live.ts` removes the noise by mixing each frame with the ones before, except where something moves. It also remembers where the waves were, because without that they would jump in every frame.
 
 It is built with TypeScript and Vite, without a user interface framework.
 

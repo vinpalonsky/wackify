@@ -1,3 +1,5 @@
+import type { LineMemory } from './live.ts';
+
 /** Pixels of an image: red, green, blue and alpha for each one, row by row. */
 export interface Picture {
   width: number;
@@ -7,6 +9,8 @@ export interface Picture {
   seeThrough?: boolean;
   /** An image that stays as it is, behind what the effect draws. */
   backdrop?: ImageBitmap;
+  /** For the frames of a camera: where the lines were in the frame before. */
+  memory?: LineMemory;
 }
 
 /** A channel of a pixel, as it looks on white paper. */

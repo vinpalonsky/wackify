@@ -6,9 +6,10 @@ export const artwork = (page: Page) => page.getByRole('img', { name: /^Your pict
 export const look = (page: Page) =>
   artwork(page).evaluate((canvas) => (canvas as HTMLCanvasElement).toDataURL());
 
-export async function open(page: Page) {
+/** In another language the artwork has another name. */
+export async function open(page: Page, name?: string) {
   await page.goto('/');
-  await expect(artwork(page)).toHaveAttribute('data-ready', 'true');
+  await expect(name ? page.getByRole('img', { name }) : artwork(page)).toHaveAttribute('data-ready', 'true');
 }
 
 /** The test browser has no graphics card, and the app refuses to be slow, so this insists. */

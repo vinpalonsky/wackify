@@ -10,6 +10,7 @@ import { Luck } from './filters/luck.ts';
 import catUrl from './samples/cat.svg?url';
 import lighthouseUrl from './samples/lighthouse.jpg?url';
 import macawUrl from './samples/macaw.jpg?url';
+import { Camera } from './ui/camera.ts';
 import { Compare } from './ui/compare.ts';
 import {
   firstLanguage,
@@ -66,6 +67,8 @@ const newWorker = () =>
 const renderer = new Renderer(
   newWorker(),
   (result) => {
+    // An older picture must not cover what the camera sees.
+    if (camera.isOpen) return;
     drawing = { ...result, backdrop: picture?.backdrop };
     paint(drawing, artwork, 2);
     touch.wake();
@@ -146,7 +149,7 @@ function tell(text: string, values?: Record<string, string>) {
 }
 
 function redraw() {
-  renderer.draw(current, settings[current]);
+  if (!camera.isOpen) renderer.draw(current, settings[current]);
   logoRenderer.draw(current, logoSettings(current, settings[current]));
 }
 
@@ -178,18 +181,22 @@ function useFilter(id: string) {
 /** The looks before each style, surprise or reset, for the Back button. */
 const earlier: { effect: string; settings: typeof settings }[] = [];
 const backButton = find<HTMLButtonElement>('back');
+/** With the camera on, Back stops at the look it started with. */
+let oldestLook = 0;
+const showBack = () =>
+  backButton.setAttribute('aria-disabled', String(earlier.length <= oldestLook));
 
 function useLook(filter: Filter, look: Settings) {
   earlier.push({ effect: current, settings: structuredClone(settings) });
-  backButton.setAttribute('aria-disabled', 'false');
+  showBack();
   if (filter.id !== current) switchTo(filter.id);
   change(look);
 }
 
 function goBack() {
-  const before = earlier.pop();
-  if (!before) return;
-  backButton.setAttribute('aria-disabled', String(!earlier.length));
+  if (earlier.length <= oldestLook) return;
+  const before = earlier.pop()!;
+  showBack();
   Object.assign(settings, before.settings);
   if (before.effect !== current) switchTo(before.effect);
   change({});
@@ -208,6 +215,7 @@ function showPicture(shown: Picture, name: string) {
 
 async function usePicture(source: File | string, name: string) {
   stopDrawing();
+  stopFilming();
   const turn = ++newest;
   tell('');
   try {
@@ -267,6 +275,103 @@ function finishDrawing() {
   showPicture(beforeDrawing.picture, beforeDrawing.name);
 }
 
+/** Drawing what the camera sees, until the user takes a picture. */
+const camera = new Camera({
+  newWorker,
+  subject: () => ({ filter: current, settings: settings[current] }),
+  show: (result) => paint(result, artwork, LIVE_LONG_SIDE / Math.max(result.width, result.height)),
+  lost: () => {
+    leaveCamera();
+    tell('The camera stopped.');
+  },
+});
+const LIVE_LONG_SIDE = 1200;
+const cameraButton = find<HTMLButtonElement>('camera');
+const cameraTools = find('camera-tools');
+const takeButton = find<HTMLButtonElement>('take');
+const otherButton = find<HTMLButtonElement>('other-camera');
+const isLive = (filter: Filter) => Boolean(filter.shrink);
+cameraButton.hidden = !Camera.works;
+
+/** Only some effects are fast enough for a camera. */
+function limitEffects() {
+  for (const input of find('effects').querySelectorAll('input'))
+    input.disabled = camera.isOpen && !isLive(filterById(input.value));
+}
+
+function tellCameraProblem(error: unknown) {
+  const { name } = error as DOMException;
+  if (name === 'NotAllowedError')
+    tell('The camera is blocked. Allow it for this page in your browser, and try again.');
+  else if (name === 'NotFoundError' || name === 'OverconstrainedError') tell('No camera was found.');
+  else tell('The camera could not start. Another program may be using it.');
+}
+
+cameraButton.addEventListener('click', async () => {
+  const turn = ++newest;
+  tell('');
+  try {
+    if (!(await camera.open(() => turn === newest))) return;
+  } catch (error) {
+    if (turn === newest) tellCameraProblem(error);
+    return;
+  }
+  mover.stop();
+  compare.close();
+  touch.on = false;
+  // Also when the effect stays, so that Cancel can undo every change made meanwhile.
+  const filter = filterById(current);
+  useLook(isLive(filter) ? filter : filters.find(isLive)!, {});
+  oldestLook = earlier.length;
+  showBack();
+  document.body.classList.add('filming');
+  cameraTools.hidden = false;
+  limitEffects();
+  takeButton.focus();
+  otherButton.hidden = !(await camera.hasOthers());
+});
+
+otherButton.addEventListener('click', async () => {
+  const turn = ++newest;
+  try {
+    await camera.openOther(() => turn === newest);
+  } catch (error) {
+    if (turn !== newest) return;
+    leaveCamera();
+    tellCameraProblem(error);
+  }
+});
+
+function stopFilming() {
+  if (!camera.isOpen) return;
+  newest++;
+  camera.close();
+  document.body.classList.remove('filming');
+  cameraTools.hidden = true;
+  touch.on = away.checked;
+  oldestLook = 0;
+  showBack();
+  limitEffects();
+}
+
+/** Goes back to the picture and the look from before the camera. */
+function leaveCamera() {
+  // Looks that were tried meanwhile go away too.
+  earlier.length = oldestLook;
+  stopFilming();
+  goBack();
+  cameraButton.focus();
+}
+find('leave-camera').addEventListener('click', leaveCamera);
+
+takeButton.addEventListener('click', () => {
+  const photo = camera.take();
+  if (!photo) return;
+  stopFilming();
+  showPicture(photo, 'My photo');
+  cameraButton.focus();
+});
+
 const useFile = (file: File | undefined) => file && usePicture(file, file.name);
 
 // Pictures: the button, samples, dropping and pasting.
@@ -325,6 +430,7 @@ function showEffects() {
   );
   effects.show(current);
   find('effects').replaceChildren(effects.root);
+  limitEffects();
 }
 function switchTo(id: string) {
   useFilter(id);
@@ -333,7 +439,7 @@ function switchTo(id: string) {
 
 const luck = new Luck();
 find('surprise').addEventListener('click', () => {
-  const { filter, settings: look } = surprise(filters, luck);
+  const { filter, settings: look } = surprise(camera.isOpen ? filters.filter(isLive) : filters, luck);
   useLook(filter, look);
 });
 find('reset').addEventListener('click', () => {

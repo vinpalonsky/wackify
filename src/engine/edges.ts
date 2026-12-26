@@ -33,7 +33,7 @@ export function findEdges(picture: Picture, detail: number): Edge[] {
 }
 
 /** For each pixel on the crest of an edge, how much the color changes there (0 to 255). */
-function findRidges({ width, height, data }: Picture, passes: number): Float32Array {
+function findRidges({ width, height, data, memory }: Picture, passes: number): Float32Array {
   const size = width * height;
   const slopeX = new Float32Array(size);
   const slopeY = new Float32Array(size);
@@ -41,9 +41,13 @@ function findRidges({ width, height, data }: Picture, passes: number): Float32Ar
   // Blurring flattens edges, so scale the slope back to the original color difference.
   const scale = (Math.sqrt(2 * Math.PI) * Math.sqrt(passes + 0.6)) / 8;
 
-  for (let c = 0; c < 3; c++) {
+  // Each color has its own edges. A camera leaves no time for that, so it uses the brightness.
+  for (let c = 0; c < (memory ? 1 : 3); c++) {
     const raw = new Float32Array(size);
-    for (let i = 0; i < size; i++) raw[i] = onWhite(data, i, c);
+    for (let i = 0; i < size; i++)
+      raw[i] = memory
+        ? 0.299 * data[i * 4] + 0.587 * data[i * 4 + 1] + 0.114 * data[i * 4 + 2]
+        : onWhite(data, i, c);
     const v = blur(raw, width, height, passes);
     for (let y = 1; y < height - 1; y++) {
       for (let x = 1; x < width - 1; x++) {

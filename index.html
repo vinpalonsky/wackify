@@ -71,12 +71,18 @@
           Choose a picture
         </label>
         <button id="draw" class="choose" type="button">Draw your own</button>
+        <button id="camera" class="choose" type="button" hidden>Camera</button>
         <div id="samples" class="samples" role="group" aria-label="Samples"></div>
         <p class="hint">
           <span class="needs-mouse">You can also drop or paste one.</span>
           Your picture stays on your device.
         </p>
         <div id="tools" class="tools" role="group" aria-label="Drawing tools" hidden></div>
+        <div id="camera-tools" class="tools" role="group" aria-label="Camera tools" hidden>
+          <button id="leave-camera" type="button">Cancel</button>
+          <button id="other-camera" type="button" hidden>Other camera</button>
+          <button id="take" class="done" type="button">Take the picture</button>
+        </div>
         <p id="problem" class="problem" role="alert"></p>
       </section>
 
