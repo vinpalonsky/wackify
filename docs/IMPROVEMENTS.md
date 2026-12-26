@@ -207,11 +207,12 @@ This file holds every idea for the project. Ideas are never deleted; only their 
 - **Risks:** it is cheap if built from the start and more expensive later.
 
 ### 23. English and Spanish
-- **Status:** proposed
+- **Status:** done (2026-12-25)
 - **Difficulty:** Easy. **Impact:** Low.
 - **Now:** the older projects are in English.
 - **After:** the user can switch the page between both languages.
 - **Risks:** every new text must be written twice.
+- **Result:** the page opens in Spanish when the browser prefers it over English, and in English otherwise. A round button at the top changes everything at once, keeps the picture and settings, and is remembered in the browser. A test fails when a text has no Spanish version, and another checks that the words fit their buttons at three sizes. The README, the names of saved files and the preview of shared links stay in English.
 
 ---
 

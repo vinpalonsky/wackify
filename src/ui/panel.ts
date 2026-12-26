@@ -1,5 +1,6 @@
 import { palettes, type Palette } from '../filters/colors.ts';
 import type { Control, Filter, Settings } from '../filters/filter.ts';
+import { t } from './language.ts';
 
 type OnChange = (changes: Settings) => void;
 
@@ -30,8 +31,8 @@ function rangeField(key: string, control: Control & { kind: 'range' }, change: O
   const show = (value: Settings[string]) => {
     const [lowest, highest] = control.ends ?? [];
     const text =
-      (value === control.min && lowest) ||
-      (value === control.max && highest) ||
+      (value === control.min && lowest && t(lowest)) ||
+      (value === control.max && highest && t(highest)) ||
       `${value}${control.unit ?? ''}`;
     input.value = String(value);
     input.setAttribute('aria-valuetext', text);
@@ -43,7 +44,7 @@ function rangeField(key: string, control: Control & { kind: 'range' }, change: O
     show(Number(input.value));
     change({ [key]: Number(input.value) });
   });
-  const label = element('label', { htmlFor: id }, control.label);
+  const label = element('label', { htmlFor: id }, t(control.label));
   return { root: element('div', { className: 'range' }, label, output, input), show };
 }
 
@@ -52,7 +53,7 @@ function toggleField(key: string, control: Control, change: OnChange): Field {
   input.setAttribute('role', 'switch');
   input.addEventListener('change', () => change({ [key]: input.checked }));
   return {
-    root: element('label', { className: 'toggle' }, control.label, input),
+    root: element('label', { className: 'toggle' }, t(control.label), input),
     show: (value) => (input.checked = value === true),
   };
 }
@@ -61,7 +62,7 @@ function colorField(key: string, control: Control, change: OnChange): Field {
   const input = element('input', { type: 'color' });
   input.addEventListener('input', () => change({ [key]: input.value }));
   return {
-    root: element('label', { className: 'color' }, input, control.label),
+    root: element('label', { className: 'color' }, input, t(control.label)),
     show: (value) => (input.value = String(value)),
   };
 }
@@ -75,7 +76,7 @@ function textField(
   input.autocomplete = 'off';
   input.addEventListener('input', () => change({ [key]: input.value }));
   return {
-    root: element('label', { className: 'text' }, label, input),
+    root: element('label', { className: 'text' }, t(label), input),
     show: (value) => {
       // Writing the same text again would move the cursor to the end.
       if (input.value !== value) input.value = String(value);
@@ -93,7 +94,7 @@ export function choiceField(
   const inputs = Object.entries(options).map(([value, text]) => {
     const input = element('input', { type: 'radio', name: `choice-${key}`, value });
     input.addEventListener('change', () => change({ [key]: value }));
-    return { input, item: element('label', {}, input, element('span', {}, text)) };
+    return { input, item: element('label', {}, input, element('span', {}, t(text))) };
   });
   return {
     root: element(
@@ -117,13 +118,13 @@ function fieldFor(key: string, control: Control, change: OnChange): Field {
     case 'text':
       return textField(key, control, change);
     case 'choice':
-      return choiceField(key, control.label, control.options, change);
+      return choiceField(key, t(control.label), control.options, change);
   }
 }
 
 function paletteButton({ name, ink, ink2, paper }: Palette, change: OnChange) {
-  const button = element('button', { type: 'button', className: 'palette', title: name });
-  button.setAttribute('aria-label', name);
+  const button = element('button', { type: 'button', className: 'palette', title: t(name) });
+  button.setAttribute('aria-label', t(name));
   const wave = (start: number, turn: number) =>
     `M-4 ${20 + start}q6 ${turn} 12 0t12 0 12 0 12 0`;
   button.innerHTML = `<svg viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke-width="4"><path fill="${paper}" d="M0 0h40v40H0z"/><path stroke="${ink2}" d="${wave(0, 18)}"/><path stroke="${ink}" d="${wave(0, -18)}"/></svg>`;
@@ -135,7 +136,7 @@ function paletteButton({ name, ink, ink2, paper }: Palette, change: OnChange) {
 export function buildPanel(root: HTMLElement, filter: Filter, change: OnChange) {
   const motion = element('div', { className: 'group motion' });
   const main = element('div', { className: 'group' });
-  const colors = element('fieldset', { className: 'group colors' }, element('legend', {}, 'Colors'));
+  const colors = element('fieldset', { className: 'group colors' }, element('legend', {}, t('Colors')));
   colors.append(
     element('div', { className: 'palettes' }, ...palettes.map((p) => paletteButton(p, change))),
   );
@@ -155,7 +156,7 @@ export function buildPanel(root: HTMLElement, filter: Filter, change: OnChange) 
 
   root.replaceChildren(motion, main, colors);
   if (more.childElementCount)
-    root.append(element('details', {}, element('summary', {}, 'More options'), more));
+    root.append(element('details', {}, element('summary', {}, t('More options')), more));
 
   return (settings: Settings, moving: boolean) => {
     motion.hidden = !moving;

@@ -21,11 +21,12 @@
     <header>
       <h1><canvas id="logo" aria-hidden="true"></canvas><span class="unseen" translate="no">Wackify</span></h1>
       <p>Any picture, redrawn with waves, dots and more.</p>
+      <button id="language" type="button"></button>
     </header>
 
     <main>
       <div class="stage">
-        <canvas id="artwork" role="img" aria-label="Your picture drawn with the Waves effect"></canvas>
+        <canvas id="artwork" role="img"></canvas>
         <canvas id="touch" aria-hidden="true" hidden></canvas>
         <canvas id="sketch" role="img" aria-label="Page to draw on" hidden></canvas>
         <div id="compare" class="compare" hidden>
@@ -60,7 +61,7 @@
             <path class="play" d="M7 4.5v15l13-7.5z" />
             <path class="square" d="M6 6h12v12H6z" />
           </svg>
-          <span>Move</span>
+          <span></span>
         </button>
       </div>
 

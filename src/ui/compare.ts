@@ -1,4 +1,5 @@
 import type { Picture } from '../engine/picture.ts';
+import { t } from './language.ts';
 
 interface Options {
   artwork: HTMLCanvasElement;
@@ -67,7 +68,13 @@ export class Compare {
     const { overlay, slider } = this.options;
     overlay.style.setProperty('--at', `${at}%`);
     slider.value = String(at);
-    slider.setAttribute('aria-valuetext', `${slider.value}% of the original`);
+    this.describe();
+  }
+
+  /** Says where the divider is, in the current language. */
+  describe() {
+    const { slider } = this.options;
+    slider.setAttribute('aria-valuetext', t('{part}% of the original', { part: slider.value }));
   }
 
   private cover() {

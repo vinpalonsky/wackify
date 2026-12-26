@@ -29,9 +29,10 @@ Wackify redraws any picture with waves, dots, your own words, a spiral or pen st
 - **Spiral:** a single line goes from the center to the corners, and gets thicker in darker areas.
 - **Pen:** strokes cross more often in darker areas. Change the space, thickness and angle, how loose the hand is, and whether it draws the outlines.
 - **Colors:** pick a palette, choose your own inks and paper, or use the colors of the picture.
+- **English or Spanish:** the page opens in the language of the browser, and the round button at the top changes it.
 - Save a PNG (a normal image, 3200 pixels on its long side) or an SVG (stays sharp at any size).
 
-Pictures never leave your device: there is no server, and the published page is not allowed to connect to other sites.
+Pictures never leave your device: there is no server, and the published page is not allowed to connect to other sites. The only thing Wackify remembers is the language you choose, and it stays in your browser.
 
 ## Run it on your computer
 
@@ -90,6 +91,8 @@ Then add it to the list in `src/filters/index.ts`:
 ```ts
 export const filters: Filter[] = [waves, dots, letters, spiral, pen, stripes];
 ```
+
+Every text is written in English in the code. Add its Spanish version to `src/ui/es.ts`; `npm test` lists the ones that are missing. In the page's own code, wrap the text in `t('...')`.
 
 To make a filter move, add a `speed` setting with `motion: true`, and the page shows the Move button. `draw` then gets a third value, `turn`: the moment of the loop, from 0 to 1. Both ends must look the same, so the loop repeats without a jump. `src/filters/dots.ts` has two examples. Settings with `motion: true` appear only while the drawing moves.
 

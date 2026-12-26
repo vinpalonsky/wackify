@@ -1,12 +1,13 @@
 import type { Picture } from '../engine/picture.ts';
 import { closesShape, smoothPath } from '../engine/stroke.ts';
+import { t } from './language.ts';
 
 const WIDTH = 800;
 const HEIGHT = 600;
 /** The sheet has more pixels than the picture, like the artwork below it. */
 const SHARP = 2;
 
-const COLORS = {
+export const COLORS = {
   Black: '#221a3a',
   Red: '#e5304b',
   Orange: '#ff7a1a',
@@ -15,7 +16,7 @@ const COLORS = {
   Blue: '#2438d6',
 };
 /** Each side of a line gets its own waves, so thinner lines would turn into a tangle. */
-const BRUSHES = { 'Small brush': 14, 'Medium brush': 24, 'Big brush': 44 };
+export const BRUSHES = { 'Small brush': 14, 'Medium brush': 24, 'Big brush': 44 };
 
 interface Stroke {
   /** x, y, x, y, ... */
@@ -66,7 +67,6 @@ export class Sketch {
     const { sheet } = options;
     sheet.width = WIDTH * SHARP;
     sheet.height = HEIGHT * SHARP;
-    this.buildTools();
 
     sheet.addEventListener('pointerdown', (event) => {
       if (!event.isPrimary || event.button !== 0) return;
@@ -121,7 +121,7 @@ export class Sketch {
       context.font = '700 44px "Shantell Sans Variable"';
       context.textAlign = 'center';
       context.fillStyle = '#8d819c';
-      context.fillText('Draw something here', WIDTH / 2, HEIGHT / 2);
+      context.fillText(t('Draw something here'), WIDTH / 2, HEIGHT / 2);
     }
   }
 
@@ -169,9 +169,13 @@ export class Sketch {
     this.update();
   }
 
-  private update() {
+  private showSteps() {
     this.undoButton.setAttribute('aria-disabled', String(this.steps.length < 2));
     this.clearButton.setAttribute('aria-disabled', String(this.isEmpty));
+  }
+
+  private update() {
+    this.showSteps();
     const context = new OffscreenCanvas(WIDTH, HEIGHT).getContext('2d', {
       willReadFrequently: true,
     })!;
@@ -182,7 +186,8 @@ export class Sketch {
     this.options.change({ width: WIDTH, height: HEIGHT, data });
   }
 
-  private buildTools() {
+  /** Builds the tools in the current language. The drawing and the chosen tools stay. */
+  showTools() {
     const pick = <T>(name: string, className: string, all: Record<string, T>, start: T, use: (value: T) => void) => {
       const group = document.createElement('div');
       group.className = className;
@@ -194,12 +199,12 @@ export class Sketch {
         input.type = 'radio';
         input.name = `sketch-${className}`;
         input.checked = value === start;
-        input.setAttribute('aria-label', label);
+        input.setAttribute('aria-label', t(label));
         input.addEventListener('change', () => use(value));
         const mark = document.createElement('span');
         if (typeof value === 'string') mark.style.background = value;
         else mark.style.width = `${6 + Number(value) * 0.4}px`;
-        item.title = label;
+        item.title = t(label);
         item.append(input, mark);
         group.append(item);
       }
@@ -213,22 +218,24 @@ export class Sketch {
       return button;
     };
 
-    const fill = action('Fill shapes', () => {
+    const fill = action(t('Fill shapes'), () => {
       this.fill = !this.fill;
       fill.setAttribute('aria-pressed', String(this.fill));
     });
-    fill.setAttribute('aria-pressed', 'true');
-    this.undoButton = action('Undo', () => this.undo());
-    this.clearButton = action('Clear', () => this.clear());
-    const done = action('Done', () => this.options.done());
+    fill.setAttribute('aria-pressed', String(this.fill));
+    this.undoButton = action(t('Undo'), () => this.undo());
+    this.clearButton = action(t('Clear'), () => this.clear());
+    const done = action(t('Done'), () => this.options.done());
     done.className = 'done';
     const actions = document.createElement('div');
     actions.className = 'actions';
     actions.append(fill, this.undoButton, this.clearButton, done);
-    this.options.tools.append(
-      pick('Color', 'inks', COLORS, this.color, (color) => (this.color = color)),
-      pick('Brush', 'brushes', BRUSHES, this.width, (width) => (this.width = width)),
+    this.options.tools.replaceChildren(
+      pick(t('Color'), 'inks', COLORS, this.color, (color) => (this.color = color)),
+      pick(t('Brush'), 'brushes', BRUSHES, this.width, (width) => (this.width = width)),
       actions,
     );
+    this.showSteps();
+    if (!this.line && this.isEmpty) this.settle();
   }
 }

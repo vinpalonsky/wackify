@@ -11,6 +11,15 @@ import catUrl from './samples/cat.svg?url';
 import lighthouseUrl from './samples/lighthouse.jpg?url';
 import macawUrl from './samples/macaw.jpg?url';
 import { Compare } from './ui/compare.ts';
+import {
+  firstLanguage,
+  pageTexts,
+  rememberLanguage,
+  rememberedLanguage,
+  setLanguage,
+  t,
+  type Language,
+} from './ui/language.ts';
 import { loadPicture } from './ui/load.ts';
 import { logoPicture, logoSettings, paintLogo } from './ui/logo.ts';
 import { buildPanel, choiceField } from './ui/panel.ts';
@@ -21,14 +30,17 @@ import { Touch } from './ui/touch.ts';
 import { fileNameFor, saveGif, savePng, saveSvg, saveVideo, videoFormat } from './ui/save.ts';
 
 const samples = [
-  { name: 'Cat', url: catUrl },
-  { name: 'Lighthouse', url: lighthouseUrl },
-  { name: 'Macaw', url: macawUrl },
+  { name: 'Cat', url: catUrl, label: () => t('Try the cat sample') },
+  { name: 'Lighthouse', url: lighthouseUrl, label: () => t('Try the lighthouse sample') },
+  { name: 'Macaw', url: macawUrl, label: () => t('Try the macaw sample') },
 ];
 /** Colors carry over from one effect to the next. */
 const SHARED = ['colors', 'ink', 'ink2', 'paper'];
 
 const NOTHING = 'Nothing to draw here. Try more detail, other colors or another picture.';
+
+// The page itself is searched before anything is added to it.
+const showPageTexts = pageTexts(document.body);
 
 const find = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const artwork = find<HTMLCanvasElement>('artwork');
@@ -62,7 +74,7 @@ const renderer = new Renderer(
     for (const button of stillButtons) button.disabled = false;
     if (sketch.isOpen) sketch.settle();
     if (!result.paths.length && !sketch.isOpen) tell(NOTHING);
-    else if (problem.textContent === NOTHING) tell('');
+    else if (told.text === NOTHING) tell('');
   },
   () => tell('This drawing did not work out. Change a setting to try again.'),
 );
@@ -72,11 +84,11 @@ const logoRenderer = new Renderer(
   () => {},
 );
 
-const LABELS: Record<Motion, string> = {
-  still: 'Move',
-  preparing: 'Getting ready…',
-  moving: 'Stop',
-};
+const labels = (): Record<Motion, string> => ({
+  still: t('Move'),
+  preparing: t('Getting ready…'),
+  moving: t('Stop'),
+});
 const mover = new Mover({
   artwork,
   newWorker,
@@ -112,7 +124,7 @@ function showSettings() {
 
 function showMotion(motion: Motion) {
   moveButton.dataset.motion = motion;
-  moveButton.querySelector('span')!.textContent = LABELS[motion];
+  moveButton.querySelector('span')!.textContent = labels()[motion];
   if (motion !== 'preparing') moveButton.style.setProperty('--ready', '0%');
   for (const button of stillButtons) button.hidden = motion !== 'still';
   for (const button of motionButtons) {
@@ -124,8 +136,11 @@ function showMotion(motion: Motion) {
   touch.wake();
 }
 
-function tell(message: string) {
-  problem.textContent = message;
+/** The message on screen, to show it again in the other language. */
+let told: { text: string; values?: Record<string, string> } = { text: '' };
+function tell(text: string, values?: Record<string, string>) {
+  told = { text, values };
+  problem.textContent = t(text, values);
 }
 
 function redraw() {
@@ -148,7 +163,7 @@ function change(changes: Settings) {
 function useFilter(id: string) {
   current = id;
   const filter = filterById(id);
-  artwork.setAttribute('aria-label', `Your picture drawn with the ${filter.name} effect`);
+  artwork.setAttribute('aria-label', t('Your picture drawn with the {name} effect', { name: t(filter.name) }));
   showPanel = buildPanel(find('settings'), filter, change);
   showStyles = buildStyles(find('styles'), filter, (name) =>
     useLook(filter, styleSettings(filter, name)),
@@ -199,7 +214,7 @@ async function usePicture(source: File | string, name: string) {
     showPicture(loaded, name);
   } catch {
     if (turn === newest)
-      tell(`“${name}” could not be opened as a picture. Try a JPG, PNG or WebP.`);
+      tell('“{name}” could not be opened as a picture. Try a JPG, PNG or WebP.', { name });
   }
 }
 
@@ -256,17 +271,17 @@ find<HTMLInputElement>('file').addEventListener('change', (event) => {
   input.value = '';
 });
 
-for (const { name, url } of samples) {
+const sampleButtons = samples.map(({ name, url }) => {
   const button = document.createElement('button');
   button.type = 'button';
   const image = new Image(64, 64);
   image.src = url;
   image.alt = '';
   button.append(image);
-  button.setAttribute('aria-label', `Try the ${name.toLowerCase()} sample`);
   button.addEventListener('click', () => usePicture(url, name));
   find('samples').append(button);
-}
+  return button;
+});
 
 const drop = find('drop');
 const carriesFile = (event: DragEvent) => event.dataTransfer?.types.includes('Files') ?? false;
@@ -291,22 +306,25 @@ moveButton.addEventListener('click', () => {
 });
 
 // Effects and saving.
-const effects = choiceField(
-  'effect',
-  'Effect',
-  Object.fromEntries(filters.map(({ id, name }) => [id, name])),
-  ({ effect }) => {
-    useFilter(String(effect));
-    redraw();
-    mover.refresh();
-  },
-);
+let effects: ReturnType<typeof choiceField>;
+function showEffects() {
+  effects = choiceField(
+    'effect',
+    t('Effect'),
+    Object.fromEntries(filters.map(({ id, name }) => [id, name])),
+    ({ effect }) => {
+      useFilter(String(effect));
+      redraw();
+      mover.refresh();
+    },
+  );
+  effects.show(current);
+  find('effects').replaceChildren(effects.root);
+}
 function switchTo(id: string) {
   useFilter(id);
   effects.show(id);
 }
-effects.show(current);
-find('effects').append(effects.root);
 
 const luck = new Luck();
 find('surprise').addEventListener('click', () => {
@@ -322,30 +340,61 @@ backButton.addEventListener('click', goBack);
 const outputName = () => `${pictureName}-${current}`;
 /** Runs one way of saving at a time, and shows on its button that it is busy. */
 let saving = false;
-function saveWith(button: HTMLButtonElement, busyLabel: string, save: () => unknown) {
-  const label = button.textContent;
+function saveWith(button: HTMLButtonElement, busyLabel: () => string, save: () => unknown) {
   button.addEventListener('click', async () => {
     if (saving) return;
     saving = true;
-    button.textContent = busyLabel;
+    button.firstChild!.nodeValue = busyLabel();
     tell('');
     try {
       await save();
     } catch (error) {
-      tell(`${(error as Error).message}.`);
+      tell((error as Error).message);
     }
-    button.textContent = label;
+    showPageTexts();
     saving = false;
   });
 }
 const speed = () => Number(settings[current].speed);
-saveWith(stillButtons[0], 'Saving…', () => drawing && savePng(drawing, outputName()));
-saveWith(stillButtons[1], 'Saving…', () => drawing && saveSvg(drawing, outputName()));
-saveWith(motionButtons[0], 'Recording…', () => saveVideo(mover.frames, speed(), outputName()));
-saveWith(motionButtons[1], 'Making it…', () => saveGif(mover.frames, speed(), outputName()));
+saveWith(stillButtons[0], () => t('Saving…'), () => drawing && savePng(drawing, outputName()));
+saveWith(stillButtons[1], () => t('Saving…'), () => drawing && saveSvg(drawing, outputName()));
+saveWith(motionButtons[0], () => t('Recording…'), () => saveVideo(mover.frames, speed(), outputName()));
+saveWith(motionButtons[1], () => t('Making it…'), () => saveGif(mover.frames, speed(), outputName()));
 for (const button of stillButtons) button.disabled = true;
 
-useFilter(current);
+/** The button names the other language, in that language. */
+const OTHER = {
+  en: { language: 'es', short: 'ES', label: 'Ver en español' },
+  es: { language: 'en', short: 'EN', label: 'View in English' },
+} as const;
+const languageButton = find<HTMLButtonElement>('language');
+let language: Language = firstLanguage(rememberedLanguage(), navigator.languages);
+
+function showLanguage() {
+  setLanguage(language);
+  document.documentElement.lang = language;
+  document.title = t('Wackify: turn pictures into waves, dots and letters');
+  const other = OTHER[language];
+  languageButton.textContent = other.short;
+  languageButton.lang = other.language;
+  languageButton.title = other.label;
+  languageButton.setAttribute('aria-label', other.label);
+
+  showPageTexts();
+  sampleButtons.forEach((button, i) => button.setAttribute('aria-label', samples[i].label()));
+  showEffects();
+  useFilter(current);
+  sketch.showTools();
+  compare.describe();
+  tell(told.text, told.values);
+}
+languageButton.addEventListener('click', () => {
+  language = OTHER[language].language;
+  rememberLanguage(language);
+  showLanguage();
+});
+
+showLanguage();
 usePicture(samples[0].url, samples[0].name);
 logoPicture().then((picture) => {
   logoRenderer.setPicture(picture);

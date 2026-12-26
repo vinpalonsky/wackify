@@ -76,6 +76,37 @@ header p {
   font-size: 1.125rem;
 }
 
+#language {
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-left: auto;
+  padding: 0;
+  border: 2px solid var(--plum);
+  border-radius: 50%;
+  background: none;
+  font-weight: 700;
+}
+#language:hover {
+  background: var(--plum);
+  color: var(--peach);
+}
+
+/* Spanish words are longer, so they get a little more room. */
+:lang(es) :is(.looks, .tools) button {
+  padding-inline: 0.625rem;
+}
+:lang(es) .looks .surprise {
+  font-size: 1rem;
+}
+:lang(es) .styles {
+  column-gap: 0.375rem;
+}
+:lang(es) .styles button {
+  font-size: 0.75rem;
+  letter-spacing: -0.02em;
+}
+
 /* Artwork */
 .stage {
   position: relative;
@@ -838,6 +869,22 @@ details .group {
     padding-block: calc(var(--step) * 1.5)
       calc(var(--step) * 1.5 + env(safe-area-inset-bottom));
     background: var(--plum);
+  }
+}
+
+@media (max-width: 25rem) {
+  header {
+    gap: calc(var(--step) * 1.5);
+  }
+  header p {
+    font-size: 0.875rem;
+  }
+  #logo {
+    width: 8rem;
+  }
+  :lang(es) .tools button {
+    padding-inline: 0.5rem;
+    font-size: 0.875rem;
   }
 }
 
