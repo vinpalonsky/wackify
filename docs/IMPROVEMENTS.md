@@ -199,7 +199,7 @@ This file holds every idea for the project. Ideas are never deleted; only their 
 - **Risks:** sliders are harder to use precisely on small screens.
 
 ### 21. Share a link with the settings
-- **Status:** proposed
+- **Status:** in progress (chosen 2026-12-26)
 - **Difficulty:** Easy. **Impact:** Medium.
 - **Now:** a nice combination of settings could not be shared.
 - **After:** the link stores the effect and its settings, so another person can use the same style on their own image. The image is never included.
@@ -274,7 +274,7 @@ This file holds every idea for the project. Ideas are never deleted; only their 
 - **Risks:** the owner must choose the license. MIT is a common, permissive option.
 
 ### 31. Install the app and use it offline
-- **Status:** proposed
+- **Status:** in progress (chosen 2026-12-26)
 - **Difficulty:** Easy. **Impact:** Low.
 - **Now:** a website needs a connection to open.
 - **After:** the app can be installed on a phone or computer and works without internet.
