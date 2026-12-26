@@ -4,7 +4,7 @@ import { colorAt, darknessAt, type Picture } from '../engine/picture.ts';
 import { waveAlong } from '../engine/wave.ts';
 import { PathsByColor, colorControls, difference, inkNeeded, inks, surpriseColors } from './colors.ts';
 import { choice, color, defineFilter, range, toggle } from './filter.ts';
-import { reshape, shapeControl } from './shape.ts';
+import { meltControl, reshape, shapeAt, shapeControl, surpriseShape } from './shape.ts';
 
 /** Distance from an edge at which to look at the areas on both sides of it. */
 const SIDE = 6;
@@ -14,6 +14,7 @@ export const waves = defineFilter({
   name: 'Waves',
   controls: {
     speed: range({ label: 'Speed', min: 1, max: 10, value: 4, motion: true }),
+    melt: { ...meltControl, showWhen: (s) => Number(s.shape) > 1 },
     direction: choice({
       label: 'Direction',
       value: 'same',
@@ -86,6 +87,7 @@ export const waves = defineFilter({
       thickness: 4,
       rows: 12,
     },
+    Jelly: { ...inks('Bubblegum'), shape: 3, frequency: 4, height: 10, thickness: 4 },
   },
 
   surprise(luck) {
@@ -93,6 +95,7 @@ export const waves = defineFilter({
     return {
       ...surpriseColors(luck),
       detail: luck.between(20, 60),
+      shape: surpriseShape(luck),
       frequency,
       // Short waves that are also tall turn into a solid band.
       height: luck.between(4, Math.round(6 + 40 / frequency)),
@@ -110,12 +113,13 @@ export const waves = defineFilter({
     const slide = s.slide + travel;
     const secondSlide = s.slide + s.gap + (s.direction === 'opposite' ? -travel : travel);
     const length = 100 / s.frequency;
+    const shape = shapeAt(s, turn);
     const lines = new PathsByColor();
     const crossing = new PathsByColor();
     const react = s.react / 100;
 
     for (const exact of findEdges(picture, s.detail)) {
-      const edge = reshape(exact, s.shape);
+      const edge = reshape(exact, shape);
       // A simpler outline is shorter, so its waves shrink too and their number stays the same.
       const shrink = (edge.points.length - 2) / (exact.points.length - 2);
       // Small shapes, such as eyes, get smaller waves so they stay recognizable.
