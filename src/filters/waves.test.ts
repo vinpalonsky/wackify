@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { WHITE, inBox, paint, square } from '../../tests/pictures.ts';
 import type { Drawing } from '../engine/drawing.ts';
 import { defaultsOf } from './filter.ts';
+import { EXACT } from './shape.ts';
 import { waves } from './waves.ts';
 
 const settings = defaultsOf(waves);
@@ -66,6 +67,44 @@ describe('waves', () => {
 
   test('a plain picture gives an empty drawing', () => {
     expect(waves.draw(paint(50, 50, () => WHITE), settings).paths).toEqual([]);
+  });
+
+  describe('the shape of the outlines', () => {
+    const thin = { ...onlyLines, double: false, height: 0 };
+    const outline = (shape: number, more = {}) =>
+      pointsOf(waves.draw(square(), { ...thin, ...more, shape }).paths[0].d);
+    const corner = (points: number[][]) => Math.max(...points.map(([x, y]) => x + y));
+
+    test('starts exact, and gets rounder with fewer waves', () => {
+      expect(settings.shape).toBe(EXACT);
+      expect(corner(outline(EXACT))).toBeGreaterThan(corner(outline(1)) + 4);
+      expect(corner(outline(4))).toBeGreaterThan(corner(outline(1)) + 2);
+    });
+
+    test('has the same number of waves in every shape, so melting has no jumps', () => {
+      const away = ([x, y]: number[]) => Math.hypot(x - 50, y - 50);
+      const crests = (shape: number) => {
+        const flat = outline(shape, { frequency: 10 });
+        const wavy = outline(shape, { frequency: 10, height: 6 });
+        expect(wavy).toHaveLength(flat.length);
+        const swing = wavy.map((point, i) => away(point) - away(flat[i]));
+        return swing.filter((value, i) => value > 0.05 && swing[i - 1] <= 0.05).length;
+      };
+      expect(crests(EXACT)).toBeGreaterThan(10);
+      expect([1, 2, 3, 5, 9].map(crests)).toEqual(Array(5).fill(crests(EXACT)));
+    });
+
+    test('a changed line keeps the colors of the photo', () => {
+      // Two colors meet in the middle: a blob of this long shape leaves its ends uncovered.
+      const flag = paint(200, 60, (x, y) =>
+        inBox(x, y, 20, 20, 180, 40) ? (x < 100 ? [204, 0, 0] : [0, 0, 204]) : WHITE);
+      const colors = waves
+        .draw(flag, { ...onlyLines, colors: 'photo', shape: 1, detail: 80 })
+        .paths.map((path) => path.stroke);
+      expect(colors).toContain('#cc0000');
+      expect(colors).toContain('#0000cc');
+      expect(colors).not.toContain('#ffffff');
+    });
   });
 
   describe('moving', () => {

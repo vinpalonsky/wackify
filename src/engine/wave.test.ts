@@ -55,4 +55,14 @@ describe('waveAlong', () => {
     expect(Math.max(...swing.slice(0, half - 20))).toBeLessThan(3);
     expect(Math.max(...swing.slice(half + 20))).toBeGreaterThan(7);
   });
+
+  test('asks for the height where the line was before it changed its shape', () => {
+    const asked: number[][] = [];
+    const moved = { ...straight, from: straight.points.map((value, i) => (i % 2 ? 80 : value)) };
+    waveAlong(moved, { length: 20, height: (...at) => (asked.push(at), 6), shift: 0 });
+    for (const [, y, normalX, normalY] of asked) {
+      expect(y).toBeCloseTo(80);
+      expect(Math.hypot(normalX, normalY)).toBeCloseTo(1);
+    }
+  });
 });

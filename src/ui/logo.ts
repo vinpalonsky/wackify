@@ -65,12 +65,14 @@ export function logoSettings(filter: string, settings: Settings): Settings {
       gap: between(settings.gap, 4, 6),
       thickness: between(settings.thickness, 1.5, 2.5),
       outline: true,
+      shape: between(settings.shape, 6, 30),
       detail: 60,
     };
   return {
     ...settings,
     ...inks,
     detail: 60,
+    shape: between(settings.shape, 6, 30),
     fill: false,
     react: 0,
     frequency: between(Number(settings.frequency) * 0.8, 3, 8),

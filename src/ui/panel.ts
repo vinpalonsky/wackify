@@ -28,7 +28,11 @@ function rangeField(key: string, control: Control & { kind: 'range' }, change: O
   input.max = String(control.max);
   input.step = String(control.step);
   const show = (value: Settings[string]) => {
-    const text = `${value}${control.unit ?? ''}`;
+    const [lowest, highest] = control.ends ?? [];
+    const text =
+      (value === control.min && lowest) ||
+      (value === control.max && highest) ||
+      `${value}${control.unit ?? ''}`;
     input.value = String(value);
     input.setAttribute('aria-valuetext', text);
     output.textContent = text;

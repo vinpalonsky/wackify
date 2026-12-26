@@ -5,6 +5,8 @@ export interface Edge {
   /** x, y, x, y, ... */
   points: Float32Array;
   closed: boolean;
+  /** Where each point was before the line changed its shape. Left out when it did not change. */
+  from?: Float32Array;
 }
 
 const mix = (from: number, to: number, amount: number) => from + (to - from) * amount;
