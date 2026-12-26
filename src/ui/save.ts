@@ -21,7 +21,7 @@ export async function savePng(drawing: Drawing, name: string) {
   const canvas = document.createElement('canvas');
   paint(drawing, canvas, PNG_LONG_SIDE / Math.max(drawing.width, drawing.height));
   const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, 'image/png'));
-  if (!blob) throw new Error('This browser could not make the PNG');
+  if (!blob) throw new Error('This browser could not make the PNG.');
   download(blob, `${name}.png`);
 }
 
@@ -39,7 +39,7 @@ export const videoFormat = () =>
 /** Browsers can only record at normal speed, so this takes as long as the video lasts. */
 export async function saveVideo(frames: ImageBitmap[], speed: number, name: string) {
   const format = videoFormat();
-  if (!format) throw new Error('This browser cannot record videos');
+  if (!format) throw new Error('This browser cannot record videos.');
   // Works on copies, because the originals go away when a setting changes.
   const copies = await Promise.all(frames.map((frame) => createImageBitmap(frame)));
   const canvas = document.createElement('canvas');
@@ -65,7 +65,7 @@ export async function saveVideo(frames: ImageBitmap[], speed: number, name: stri
   try {
     await new Promise<void>((done, fail) => {
       recorder.onstop = () => done();
-      recorder.onerror = () => fail(new Error('The video could not be recorded'));
+      recorder.onerror = () => fail(new Error('The video could not be recorded.'));
       recorder.start();
       player.play(copies, () => speed);
       setTimeout(finish, videoTime(speed));
@@ -75,7 +75,7 @@ export async function saveVideo(frames: ImageBitmap[], speed: number, name: stri
     player.stop();
     for (const copy of copies) copy.close();
   }
-  if (hidden) throw new Error('Keep this page in view while the video is recorded, and try again');
+  if (hidden) throw new Error('Keep this page in view while the video is recorded, and try again.');
   const type = format.split(';')[0];
   download(new Blob(parts, { type }), `${name}.${type.split('/')[1]}`);
 }
@@ -87,10 +87,10 @@ export async function saveGif(frames: ImageBitmap[], speed: number, name: string
   try {
     const reply = await new Promise<GifReply>((done, fail) => {
       worker.onmessage = ({ data }) => done(data);
-      worker.onerror = () => fail(new Error('The GIF could not be made'));
+      worker.onerror = () => fail(new Error('The GIF could not be made.'));
       worker.postMessage({ frames, loop: loopTime(speed) } satisfies GifRequest);
     });
-    if ('error' in reply) throw new Error('The GIF could not be made');
+    if ('error' in reply) throw new Error('The GIF could not be made.');
     download(new Blob([reply.gif], { type: 'image/gif' }), `${name}.gif`);
   } finally {
     worker.terminate();

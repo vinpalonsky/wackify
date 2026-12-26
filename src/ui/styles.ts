@@ -2,6 +2,7 @@ import { paint } from '../engine/paint.ts';
 import type { Picture } from '../engine/picture.ts';
 import { defaultsOf, type Filter, type Settings } from '../filters/filter.ts';
 import { isStyle, styleSettings } from '../filters/looks.ts';
+import { t } from './language.ts';
 
 /** A colored ball: small, but with an edge, light, shade and color for a style to show. */
 function ball(): Picture {
@@ -29,7 +30,7 @@ export function buildStyles(root: HTMLElement, filter: Filter, choose: (name: st
     const canvas = document.createElement('canvas');
     const settings = { ...defaultsOf(filter), ...styleSettings(filter, name) };
     paint(filter.draw(sample!, settings), canvas, 2);
-    button.append(canvas, name);
+    button.append(canvas, t(name));
     button.addEventListener('click', () => choose(name));
     return { name, button };
   });
