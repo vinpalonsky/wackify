@@ -3,6 +3,7 @@ import { findEdges } from '../engine/edges.ts';
 import { colorAt } from '../engine/picture.ts';
 import { PathsByColor, colorControls, inkNeeded, inks, isDark, surpriseColors } from './colors.ts';
 import { defineFilter, range, toggle } from './filter.ts';
+import { reshape, shapeControl } from './shape.ts';
 
 /** Each layer of strokes has its own direction, and only covers areas that need this much ink. */
 const LAYERS = [
@@ -38,6 +39,7 @@ export const pen = defineFilter({
     angle: range({ label: 'Angle', min: 0, max: 90, step: 5, value: 45, unit: '°' }),
     loose: range({ label: 'Loose hand', min: 0, max: 100, step: 5, value: 50, unit: '%' }),
     outline: toggle({ label: 'Draw the outlines', value: true }),
+    shape: { ...shapeControl, label: 'Shape of the outlines', showWhen: (s) => s.outline === true },
     ...colorControls,
     detail: range({
       label: 'Detail of the outlines',
@@ -137,7 +139,8 @@ export const pen = defineFilter({
     if (s.outline) {
       const outlines = new PathsByColor();
       const ink = !photo ? s.ink : isDark(s.paper) ? '#f3efff' : '#2b2b33';
-      findEdges(picture, s.detail).forEach(({ points, closed }, edge) => {
+      findEdges(picture, s.detail).forEach((exact, edge) => {
+        const { points, closed } = reshape(exact, s.shape);
         const [across, down] = [scatter(take, edge, 6) * 7, scatter(take, edge, 7) * 7];
         const shaky = Array.from(points, (value, i) =>
           i % 2

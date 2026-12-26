@@ -19,6 +19,8 @@ export interface RangeControl extends Shared {
   max: number;
   step: number;
   unit?: string;
+  /** Words to show in place of the lowest and the highest number. */
+  ends?: [string, string];
 }
 export interface ColorControl extends Shared {
   kind: 'color';

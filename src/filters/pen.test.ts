@@ -3,6 +3,7 @@ import { WHITE, paint, square } from '../../tests/pictures.ts';
 import type { Drawing } from '../engine/drawing.ts';
 import { defaultsOf } from './filter.ts';
 import { pen } from './pen.ts';
+import { EXACT } from './shape.ts';
 
 const settings = {
   ...defaultsOf(pen),
@@ -65,6 +66,18 @@ describe('pen strokes', () => {
     };
     expect(slope(45)).toBeCloseTo(45, 0);
     expect(slope(20)).toBeCloseTo(20, 0);
+  });
+
+  test('the outlines can become blobs, while the strokes stay where they were', () => {
+    const draw = (shape: number) =>
+      pen.draw(square(), { ...settings, outline: true, loose: 0, shape }).paths;
+    const corner = (d: string) => {
+      const n = d.match(/-?[\d.]+/g)!.map(Number);
+      return Math.max(...n.map((x, i) => (i % 2 ? 0 : x + n[i + 1])));
+    };
+    const [blob, exact] = [draw(1), draw(EXACT)];
+    expect(corner(exact.at(-1)!.d)).toBeGreaterThan(corner(blob.at(-1)!.d) + 4);
+    expect(blob.slice(0, -1)).toEqual(exact.slice(0, -1));
   });
 
   test('outlines are drawn on top, with a thicker line', () => {
