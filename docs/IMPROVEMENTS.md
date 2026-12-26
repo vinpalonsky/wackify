@@ -280,7 +280,7 @@ This file holds every idea for the project. Ideas are never deleted; only their 
 - **Now:** a website needs a connection to open.
 - **After:** the app can be installed on a phone or computer and works without internet.
 - **Risks:** people may keep seeing an old version if updates are handled badly.
-- **Result:** the site has an icon and the files that browsers need to install it, and keeps a copy of itself of about half a megabyte. With internet the newest version always opens; the copy is only for when there is none or it is very slow. Still to check on a real phone: installing it, and saving files from the installed app.
+- **Result:** the site has an icon and the files that browsers need to install it, and keeps a copy of itself of about half a megabyte. With internet the newest version always opens; the copy is only for when there is none or it is very slow. The owner installed it on an iPhone 16 Pro and saved a PNG from the installed app (2026-12-26). Still to check in the installed app: using it without internet, the camera, and saving the other kinds of file.
 
 ---
 
@@ -342,7 +342,7 @@ This file holds every idea for the project. Ideas are never deleted; only their 
 - **Risks:** both browsers are free but a large download, and every publication takes longer. WebKit on Linux is close to Safari, but not the same.
 
 ### 38. Try it on real phones
-- **Status:** in progress (proposed 2026-12-24). The camera works well on an iPhone 16 Pro with Chrome (2026-12-26). The other parts of the site, an Android phone and an older phone are still to be tried.
+- **Status:** in progress (proposed 2026-12-24). On an iPhone 16 Pro (2026-12-26), the camera works well in Chrome, and installing the app and saving a PNG from it work too. The other parts of the site, an Android phone and an older phone are still to be tried.
 - **Origin:** noticed while adding the touch effect.
 - **Difficulty:** Easy. **Impact:** Medium.
 - **Now:** phones are only simulated: their screen size and one finger.
