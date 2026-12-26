@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { look, open } from './page.ts';
+import { look, open, save } from './page.ts';
 
 // Chrome has a pretend camera for tests: a green picture with a clock that moves.
 test.use({
@@ -52,7 +52,7 @@ test('the picture of the camera is drawn live, with its own tools', async ({ pag
   await openCamera(page);
   expect(await tracks(page)).toEqual(['video live']);
   await expectLive(page);
-  for (const name of ['Move', 'Compare with the original', 'Draw your own', 'Save PNG'])
+  for (const name of ['Move', 'Compare with the original', 'Draw your own', 'Save image'])
     await expect(button(page, name)).toBeHidden();
   await expect(page.getByLabel('Choose a picture')).toBeHidden();
   await expect(page.getByLabel('Move away from me')).toBeHidden();
@@ -79,7 +79,7 @@ test('the picture of the camera is drawn live, with its own tools', async ({ pag
 test('Take the picture keeps it as a normal picture, and turns the camera off', async ({ page }) => {
   await openCamera(page);
   await button(page, 'Take the picture').click();
-  await expect(button(page, 'Save SVG')).toBeVisible();
+  await expect(button(page, 'Save image')).toBeVisible();
   await expect(button(page, 'Camera')).toBeFocused();
   expect(await tracks(page)).toEqual(['video ended']);
   await page.waitForTimeout(800);
@@ -87,8 +87,7 @@ test('Take the picture keeps it as a normal picture, and turns the camera off', 
   await page.waitForTimeout(400);
   expect(await look(page)).toBe(taken);
 
-  const [file] = await Promise.all([page.waitForEvent('download'), button(page, 'Save SVG').click()]);
-  expect(file.suggestedFilename()).toBe('my-photo-waves.svg');
+  expect((await save(page, 'SVG')).name).toBe('my-photo-waves.svg');
   // It is as sharp as any other picture, and every effect works again.
   const size = await page.locator('#original').evaluate((c: HTMLCanvasElement) => Math.max(c.width, c.height));
   expect(size).toBe(800);
@@ -248,4 +247,19 @@ test.describe('in Spanish', () => {
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   });
+});
+
+test('with the camera on, only the saved looks that are fast enough can be used', async ({ page }) => {
+  await open(page);
+  await effect(page, 'Dots').check({ force: true });
+  await button(page, 'Save this look').click();
+  await effect(page, 'Pen').check({ force: true });
+  await button(page, 'Save this look').click();
+  await button(page, 'Camera').click();
+  await expect(button(page, 'Take the picture')).toBeVisible();
+  await expect(button(page, 'Pen 1')).toBeDisabled();
+  await button(page, 'Dots 1').click();
+  await expect(effect(page, 'Dots')).toBeChecked();
+  await button(page, 'Cancel').click();
+  await expect(button(page, 'Pen 1')).toBeEnabled();
 });

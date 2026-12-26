@@ -280,7 +280,7 @@ This file holds every idea for the project. Ideas are never deleted; only their 
 - **Now:** a website needs a connection to open.
 - **After:** the app can be installed on a phone or computer and works without internet.
 - **Risks:** people may keep seeing an old version if updates are handled badly.
-- **Result:** the site has an icon and the files that browsers need to install it, and keeps a copy of itself of about half a megabyte. With internet the newest version always opens; the copy is only for when there is none or it is very slow. The owner installed it on an iPhone 16 Pro and saved a PNG from the installed app (2026-12-26). Still to check in the installed app: using it without internet, the camera, and saving the other kinds of file.
+- **Result:** the site has an icon and the files that browsers need to install it, and keeps a copy of itself of about half a megabyte. With internet the newest version always opens; the copy is only for when there is none or it is very slow. The owner installed it on an iPhone 16 Pro and saved a PNG from the installed app (2026-12-26). Later that day the owner also tried it without internet, with the camera and with the other kinds of file, and all of it worked.
 
 ---
 
@@ -342,7 +342,7 @@ This file holds every idea for the project. Ideas are never deleted; only their 
 - **Risks:** both browsers are free but a large download, and every publication takes longer. WebKit on Linux is close to Safari, but not the same.
 
 ### 38. Try it on real phones
-- **Status:** in progress (proposed 2026-12-24). On an iPhone 16 Pro (2026-12-26), the camera works well in Chrome, and installing the app and saving a PNG from it work too. The other parts of the site, an Android phone and an older phone are still to be tried.
+- **Status:** in progress (proposed 2026-12-24). On an iPhone 16 Pro (2026-12-26), the camera works well in Chrome, and in the installed app everything the owner tried worked: saving files, the camera and using it without internet. An Android phone and an older phone are still to be tried.
 - **Origin:** noticed while adding the touch effect.
 - **Difficulty:** Easy. **Impact:** Medium.
 - **Now:** phones are only simulated: their screen size and one finger.
@@ -357,3 +357,28 @@ This file holds every idea for the project. Ideas are never deleted; only their 
 - **Risks:** busy photos make thin waves hard to see.
 - **Result:** the drawing tools have a second row with a color and an image. The image stays as it is at first, also in the videos and files and when the pointer moves the lines. "Effect on the image" turns it into waves together with the lines. The page takes the shape of the image, and earlier lines move along to fit. Lines drawn by hand are now a little stronger in Dots, Letters, Spiral and Pen, so that every color can be seen on any background.
 
+### 40. Save looks inside the app
+- **Status:** done (2026-12-26)
+- **Origin:** project owner.
+- **Difficulty:** Medium. **Impact:** High.
+- **Now:** the only way to keep a look is to save its link somewhere else.
+- **After:** a button keeps the effect and its settings in the app, and one press uses them again.
+- **Risks:** the looks live in one browser. Clearing its data deletes them, and the installed app on an iPhone does not share them with the browser.
+- **Result:** a "My looks" part under the styles, with a small picture of each look. New ones are named after their effect, such as "Dots 1", and Edit renames or deletes them. Back undoes using one. They are stored as the same links that are shared, so the same checks protect them. The user's picture is not saved.
+
+### 41. One save button with a format selector
+- **Status:** done (2026-12-26)
+- **Origin:** project owner, who was not sure that saving an SVG is useful but did not want to remove it.
+- **Difficulty:** Easy. **Impact:** Medium.
+- **Now:** there are two save buttons, and another two while the drawing moves.
+- **After:** one button saves an image or a video, with the formats beside it: PNG or SVG, and MP4 or GIF.
+- **Risks:** changing the format takes one more press.
+- **Result:** PNG and MP4 are chosen at the start. The image and the video each remember the last format until the page closes. Browsers that cannot record a video only offer GIF.
+
+### 42. The logo looks different sometimes
+- **Status:** proposed (2026-12-26). It waits for the owner's decision.
+- **Origin:** project owner, who saw another logo in the installed app on an iPhone.
+- **Difficulty:** Easy. **Impact:** Low.
+- **Now:** the logo is drawn with the effect in use, on purpose. The picture from the phone matches the logo of Pen with the style "Color pencils", so the phone draws it correctly.
+- **After:** either it stays as it is, or the logo is always the one with two waves, like the icon of the app.
+- **Risks:** a logo that changes can look like a mistake, and one that does not change is less playful.

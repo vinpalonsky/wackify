@@ -1,6 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { readFile } from 'node:fs/promises';
-import { artwork, look, open } from './page.ts';
+import { artwork, format, look, open, save } from './page.ts';
 
 async function expectChange(page: Page, action: () => Promise<unknown>) {
   const before = await look(page);
@@ -121,21 +120,15 @@ test('saves the drawing as PNG and as SVG', async ({ page }) => {
   await open(page);
   await expectChange(page, () => page.getByLabel('Choose a picture').setInputFiles(upload));
 
-  const [png] = await Promise.all([
-    page.waitForEvent('download'),
-    page.getByRole('button', { name: 'Save PNG' }).click(),
-  ]);
-  expect(png.suggestedFilename()).toBe('my-square-waves.png');
-  const pngBytes = await readFile(await png.path());
-  expect(pngBytes.subarray(1, 4).toString()).toBe('PNG');
-  expect(pngBytes.readUInt32BE(16)).toBeGreaterThanOrEqual(2400);
+  await expect(format(page, 'PNG')).toBeChecked();
+  const png = await save(page, 'PNG');
+  expect(png.name).toBe('my-square-waves.png');
+  expect(png.bytes.subarray(1, 4).toString()).toBe('PNG');
+  expect(png.bytes.readUInt32BE(16)).toBeGreaterThanOrEqual(2400);
 
-  const [svg] = await Promise.all([
-    page.waitForEvent('download'),
-    page.getByRole('button', { name: 'Save SVG' }).click(),
-  ]);
-  expect(svg.suggestedFilename()).toBe('my-square-waves.svg');
-  expect(await readFile(await svg.path(), 'utf8')).toMatch(/^<svg [\s\S]*<path [\s\S]*<\/svg>$/);
+  const svg = await save(page, 'SVG');
+  expect(svg.name).toBe('my-square-waves.svg');
+  expect(svg.bytes.toString()).toMatch(/^<svg [\s\S]*<path [\s\S]*<\/svg>$/);
 });
 
 test('fits the screen, and the artwork stays in view while changing settings', async ({ page }) => {

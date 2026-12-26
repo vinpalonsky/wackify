@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { look, open } from './page.ts';
+import { look, open, save } from './page.ts';
 
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
 const sheet = (page: Page) => page.locator('#sketch');
@@ -132,11 +132,7 @@ test('the drawing is a normal picture, and can be continued later', async ({ pag
   await drawn(page, () => draw(page, circle(0.25)));
   await drawn(page, () => page.getByRole('radio', { name: 'Dots' }).check({ force: true }));
   await button(page, 'Done').click();
-  const [file] = await Promise.all([
-    page.waitForEvent('download'),
-    button(page, 'Save SVG').click(),
-  ]);
-  expect(file.suggestedFilename()).toBe('my-drawing-dots.svg');
+  expect((await save(page, 'SVG')).name).toBe('my-drawing-dots.svg');
 
   await drawn(page, () => page.getByRole('button', { name: /macaw/i }).click());
   await drawn(page, () => button(page, 'Draw your own').click());
@@ -175,7 +171,7 @@ test('starting to draw stops the movement', async ({ page }) => {
   await button(page, 'Draw your own').click();
   await expect.poll(() => paintAt(page, 0.5, 0.5)).toEqual(WHITE);
   await drawn(page, () => draw(page, circle()));
-  await expect(button(page, 'Save SVG')).toBeVisible();
+  await expect(button(page, 'Save image')).toBeVisible();
 });
 
 test('the tools fit, are easy to press, and a finger draws without scrolling', async ({ page }) => {

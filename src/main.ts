@@ -26,6 +26,7 @@ import { loadBackdrop, loadPicture } from './ui/load.ts';
 import { logoPicture, logoSettings, paintLogo } from './ui/logo.ts';
 import { buildPanel, choiceField } from './ui/panel.ts';
 import { Mover, type Motion } from './ui/mover.ts';
+import { MyLooks } from './ui/mylooks.ts';
 import { Sketch } from './ui/sketch.ts';
 import { buildStyles } from './ui/styles.ts';
 import { Touch } from './ui/touch.ts';
@@ -49,8 +50,7 @@ const artwork = find<HTMLCanvasElement>('artwork');
 const logo = find<HTMLCanvasElement>('logo');
 const problem = find('problem');
 const moveButton = find<HTMLButtonElement>('move');
-const stillButtons = [find<HTMLButtonElement>('save-png'), find<HTMLButtonElement>('save-svg')];
-const motionButtons = [find<HTMLButtonElement>('save-video'), find<HTMLButtonElement>('save-gif')];
+const saveButton = find<HTMLButtonElement>('save');
 
 const settings: Record<string, Settings> = Object.fromEntries(
   filters.map((filter) => [filter.id, defaultsOf(filter)]),
@@ -75,7 +75,7 @@ const renderer = new Renderer(
     touch.wake();
     if (picture) compare.show(picture, result.background);
     artwork.dataset.ready = 'true';
-    for (const button of stillButtons) button.disabled = false;
+    showSaving();
     if (sketch.isOpen) sketch.settle();
     if (!result.paths.length && !sketch.isOpen) tell(NOTHING);
     else if (told.text === NOTHING) tell('');
@@ -125,6 +125,7 @@ touch.on = away.checked;
 function showSettings() {
   showPanel(settings[current], mover.motion !== 'still');
   showStyles(settings[current]);
+  myLooks.mark();
   if (sketch.isOpen) sketch.showPaper(String(settings[current].paper));
 }
 
@@ -132,12 +133,7 @@ function showMotion(motion: Motion) {
   moveButton.dataset.motion = motion;
   moveButton.querySelector('span')!.textContent = labels()[motion];
   if (motion !== 'preparing') moveButton.style.setProperty('--ready', '0%');
-  for (const button of stillButtons) button.hidden = motion !== 'still';
-  for (const button of motionButtons) {
-    button.hidden = motion === 'still';
-    button.disabled = motion !== 'moving';
-  }
-  if (!videoFormat()) motionButtons[0].hidden = true;
+  showSaving();
   showSettings();
   touch.wake();
 }
@@ -197,6 +193,15 @@ function useLook(filter: Filter, look: Settings) {
   if (filter.id !== current) switchTo(filter.id);
   change(look);
 }
+
+const myLooks = new MyLooks({
+  filters,
+  current: () => ({ filter: filterById(current), settings: settings[current] }),
+  use: useLook,
+  allows: (filter) => !camera.isOpen || isLive(filter),
+  failed: () =>
+    tell('The look could not be saved. This browser does not let the page keep anything.'),
+});
 
 function goBack() {
   if (earlier.length <= oldestLook) return;
@@ -302,6 +307,7 @@ cameraButton.hidden = !Camera.works;
 function limitEffects() {
   for (const input of find('effects').querySelectorAll('input'))
     input.disabled = camera.isOpen && !isLive(filterById(input.value));
+  myLooks.mark();
 }
 
 function tellCameraProblem(error: unknown) {
@@ -454,29 +460,73 @@ find('reset').addEventListener('click', () => {
 backButton.addEventListener('click', goBack);
 
 const outputName = () => `${pictureName}-${current}`;
-/** Runs one way of saving at a time, and shows on its button that it is busy. */
-let saving = false;
-function saveWith(button: HTMLButtonElement, busyLabel: () => string, save: () => unknown) {
-  button.addEventListener('click', async () => {
-    if (saving) return;
-    saving = true;
-    button.firstChild!.nodeValue = busyLabel();
-    tell('');
-    try {
-      await save();
-    } catch (error) {
-      tell((error as Error).message);
-    }
-    showPageTexts();
-    saving = false;
-  });
-}
 const speed = () => Number(settings[current].speed);
-saveWith(stillButtons[0], () => t('Saving…'), () => drawing && savePng(drawing, outputName()));
-saveWith(stillButtons[1], () => t('Saving…'), () => drawing && saveSvg(drawing, outputName()));
-saveWith(motionButtons[0], () => t('Recording…'), () => saveVideo(mover.frames, speed(), outputName()));
-saveWith(motionButtons[1], () => t('Making it…'), () => saveGif(mover.frames, speed(), outputName()));
-for (const button of stillButtons) button.disabled = true;
+interface Format {
+  name: string;
+  /** What the button says meanwhile. */
+  busy: () => string;
+  save: () => unknown;
+}
+const imageFormats: Record<string, Format> = {
+  png: { name: 'PNG', busy: () => t('Saving…'), save: () => savePng(drawing!, outputName()) },
+  svg: { name: 'SVG', busy: () => t('Saving…'), save: () => saveSvg(drawing!, outputName()) },
+};
+const recorded = videoFormat();
+const videoFormats: Record<string, Format> = {
+  ...(recorded && {
+    video: {
+      name: recorded.includes('mp4') ? 'MP4' : 'WebM',
+      busy: () => t('Recording…'),
+      save: () => saveVideo(mover.frames, speed(), outputName()),
+    },
+  }),
+  gif: {
+    name: 'GIF',
+    busy: () => t('Making it…'),
+    save: () => saveGif(mover.frames, speed(), outputName()),
+  },
+};
+/** A still drawing and a moving one have their own formats, and each remembers the last one used. */
+const saveAs = {
+  image: { formats: imageFormats, chosen: 'png' },
+  video: { formats: videoFormats, chosen: Object.keys(videoFormats)[0] },
+};
+let selectors: { kind: string; root: HTMLElement }[] = [];
+let saving: Format | null = null;
+
+function showFormats() {
+  selectors = Object.entries(saveAs).map(([kind, group]) => {
+    const names = Object.entries(group.formats).map(([id, { name }]) => [id, name]);
+    const field = choiceField(`${kind}-format`, t('File format'), Object.fromEntries(names), (change) => {
+      group.chosen = String(Object.values(change)[0]);
+    });
+    field.show(group.chosen);
+    return { kind, root: field.root };
+  });
+  find('formats').replaceChildren(...selectors.map(({ root }) => root));
+}
+
+function showSaving() {
+  const still = mover.motion === 'still';
+  for (const { kind, root } of selectors) root.hidden = (kind === 'image') !== still;
+  saveButton.textContent = saving?.busy() ?? (still ? t('Save image') : t('Save video'));
+  saveButton.disabled = still ? !drawing : mover.motion !== 'moving';
+}
+
+saveButton.addEventListener('click', async () => {
+  if (saving) return;
+  const { formats, chosen } = mover.motion === 'still' ? saveAs.image : saveAs.video;
+  saving = formats[chosen];
+  showSaving();
+  tell('');
+  try {
+    await saving.save();
+  } catch (error) {
+    tell((error as Error).message);
+  }
+  saving = null;
+  showSaving();
+});
 
 /** Sharing a look: a link with the effect and its settings, but never the picture. */
 const shareButton = find<HTMLButtonElement>('share');
@@ -526,10 +576,12 @@ function showLanguage() {
   languageButton.setAttribute('aria-label', other.label);
 
   showPageTexts();
+  showFormats();
   shareButton.title = shareButton.getAttribute('aria-label')!;
   sampleButtons.forEach((button, i) => button.setAttribute('aria-label', samples[i].label()));
   showEffects();
   useFilter(current);
+  myLooks.build();
   sketch.showTools();
   compare.describe();
   tell(told.text, told.values);

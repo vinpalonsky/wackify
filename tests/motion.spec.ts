@@ -1,6 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { readFile } from 'node:fs/promises';
-import { artwork, look, open } from './page.ts';
+import { artwork, format, look, open, save, VIDEO } from './page.ts';
 
 const move = (page: Page) => page.getByRole('button', { name: 'Move' });
 const stop = (page: Page) => page.getByRole('button', { name: 'Stop' });
@@ -82,25 +81,44 @@ test('dots stop as they were, and can be saved as a GIF', async ({ page }) => {
   await page.waitForTimeout(400);
   const still = await look(page);
   await startMoving(page);
-  const gif = await save(page, 'Save GIF');
+  const gif = await save(page, 'GIF');
   expect(gif.name).toBe('cat-dots.gif');
   expect(gif.bytes.subarray(0, 6).toString()).toBe('GIF89a');
   await stop(page).click();
   expect(await look(page)).toBe(still);
 });
 
-async function save(page: Page, name: string) {
-  const [download] = await Promise.all([
-    page.waitForEvent('download'),
-    page.getByRole('button', { name }).click(),
-  ]);
-  return { name: download.suggestedFilename(), bytes: await readFile(await download.path()) };
-}
+test('one button saves an image or a video, and each remembers its format', async ({ page }) => {
+  await open(page);
+  const button = page.locator('#save');
+  await expect(button).toHaveText('Save image');
+  await format(page, 'SVG').check({ force: true });
+  await expect(format(page, 'GIF')).toBeHidden();
+  await startMoving(page);
+  await expect(button).toHaveText('Save video');
+  await expect(format(page, 'SVG')).toBeHidden();
+  await expect(format(page, VIDEO)).toBeChecked();
+  await format(page, 'GIF').check({ force: true });
+  await stop(page).click();
+  await expect(button).toHaveText('Save image');
+  await expect(format(page, 'SVG')).toBeChecked();
+  await startMoving(page);
+  await expect(format(page, 'GIF')).toBeChecked();
+});
+
+test('a browser that cannot record videos still saves a GIF', async ({ page }) => {
+  await page.addInitScript(() => delete (window as Partial<typeof globalThis>).MediaRecorder);
+  await open(page);
+  await startMoving(page);
+  await expect(format(page, VIDEO)).toHaveCount(0);
+  await expect(format(page, 'GIF')).toBeChecked();
+  expect((await save(page, 'GIF')).name).toBe('cat-waves.gif');
+});
 
 test('saves a GIF that repeats without a jump', async ({ page }) => {
   await open(page);
   await startMoving(page);
-  const gif = await save(page, 'Save GIF');
+  const gif = await save(page, 'GIF');
   expect(gif.name).toBe('cat-waves.gif');
   // Chrome itself opens the file, so this also proves that it is a valid GIF.
   const facts = await page.evaluate(async (base64) => {
@@ -145,7 +163,7 @@ test('saves a GIF that repeats without a jump', async ({ page }) => {
 test('saves a video of about 3 seconds that plays', async ({ page, context }) => {
   await open(page);
   await startMoving(page);
-  const video = await save(page, 'Save video');
+  const video = await save(page, VIDEO);
   expect(video.name).toMatch(/^cat-waves\.(mp4|webm)$/);
   const viewer = await context.newPage();
   const facts = await viewer.evaluate(async (base64) => {

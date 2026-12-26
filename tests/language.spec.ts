@@ -22,18 +22,18 @@ test('in an English browser, the switch changes everything and is remembered', a
   await press(page, 'Ver en español');
   await expect(page.locator('html')).toHaveAttribute('lang', 'es');
   await expect(page).toHaveTitle('Wackify: convierte imágenes en ondas, puntos y letras');
-  await expect(page.getByRole('button', { name: 'Guardar PNG' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Guardar imagen' })).toBeVisible();
   await expect(page.getByRole('radio', { name: 'Puntos', exact: true })).toBeChecked();
   await expect(page.getByRole('slider', { name: 'Espacio entre puntos' })).toHaveValue('20');
   await expect(picture(page)).toHaveAccessibleName('Tu imagen dibujada con el efecto Puntos');
   expect(await picture(page).evaluate((c: HTMLCanvasElement) => c.toDataURL())).toBe(before);
 
   await page.reload();
-  await expect(page.getByRole('button', { name: 'Guardar PNG' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Guardar imagen' })).toBeVisible();
   await press(page, 'View in English');
-  await expect(page.getByRole('button', { name: 'Save PNG' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Save image' })).toBeVisible();
   await page.reload();
-  await expect(page.getByRole('button', { name: 'Save PNG' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Save image' })).toBeVisible();
 });
 
 test('the drawing page and messages change too, and the drawing stays', async ({ page }) => {
@@ -69,7 +69,7 @@ test('changing the language does not stop the movement', async ({ page }) => {
   await press(page, 'Ver en español');
   await expect(page.locator('#move')).toHaveText('Parar');
   await expect(page.locator('#move')).toHaveAttribute('data-motion', 'moving');
-  await expect(page.getByRole('button', { name: 'Guardar GIF' })).toBeEnabled();
+  await expect(page.getByRole('button', { name: 'Guardar video' })).toBeEnabled();
 });
 
 test.describe('in a Spanish browser', () => {
@@ -116,6 +116,18 @@ test.describe('in a Spanish browser', () => {
           expect(await tooWide(page), effect).toEqual([]);
         }
       }
+      expect(await tooWide(page), 'before saving a look').toEqual([]);
+      await press(page, 'Guardar estilo');
+      expect(await tooWide(page), 'a saved look').toEqual([]);
+      // The row with the most words: a saved look that has just been changed.
+      await page.locator('.palette').nth(3).click();
+      const edge = async (id: string) => {
+        const box = (await page.locator(id).boundingBox())!;
+        return box.x + box.width;
+      };
+      expect(await edge('#save-look')).toBeLessThanOrEqual((await edge('#share')) + 1);
+      await press(page, 'Editar');
+      expect(await tooWide(page), 'editing the saved looks').toEqual([]);
       await press(page, 'Mover');
       await expect(page.locator('#move')).toHaveAttribute('data-motion', 'moving', { timeout: 20_000 });
       expect(await tooWide(page)).toEqual([]);

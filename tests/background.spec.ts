@@ -1,6 +1,5 @@
-import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
-import { allowSlowGraphics, look, open } from './page.ts';
+import { allowSlowGraphics, look, open, save } from './page.ts';
 
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
 const RED = [220, 40, 40];
@@ -57,10 +56,7 @@ async function useImage(page: Page) {
     .setInputFiles({ name: 'flag.png', mimeType: 'image/png', buffer: Buffer.from(data, 'base64') });
   await expect.poll(async () => near(await pixel(page, 0.95, 0.03), BLUE)).toBe(true);
 }
-const saveSvg = async (page: Page) => {
-  const [file] = await Promise.all([page.waitForEvent('download'), button(page, 'Save SVG').click()]);
-  return readFile(await file.path(), 'utf8');
-};
+const saveSvg = async (page: Page) => (await save(page, 'SVG')).bytes.toString();
 
 test('a color goes behind the lines, and stays when the drawing is continued', async ({ page }) => {
   await openSheet(page);

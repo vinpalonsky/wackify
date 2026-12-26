@@ -21,16 +21,20 @@ function ball(): Picture {
 }
 let sample: Picture | undefined;
 
-/** Shows the styles of a filter, each drawn by the filter itself. Returns a way to mark the one in use. */
-export function buildStyles(root: HTMLElement, filter: Filter, choose: (name: string) => void) {
+/** A small picture of a look, drawn by the filter itself. */
+export function preview(filter: Filter, settings: Settings): HTMLCanvasElement {
   sample ??= ball();
+  const canvas = document.createElement('canvas');
+  paint(filter.draw(sample, settings), canvas, 2);
+  return canvas;
+}
+
+/** Shows the styles of a filter, each with its preview. Returns a way to mark the one in use. */
+export function buildStyles(root: HTMLElement, filter: Filter, choose: (name: string) => void) {
   const buttons = Object.keys(filter.styles ?? {}).map((name) => {
     const button = document.createElement('button');
     button.type = 'button';
-    const canvas = document.createElement('canvas');
-    const settings = { ...defaultsOf(filter), ...styleSettings(filter, name) };
-    paint(filter.draw(sample!, settings), canvas, 2);
-    button.append(canvas, t(name));
+    button.append(preview(filter, { ...defaultsOf(filter), ...styleSettings(filter, name) }), t(name));
     button.addEventListener('click', () => choose(name));
     return { name, button };
   });
