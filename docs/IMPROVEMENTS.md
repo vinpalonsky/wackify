@@ -138,7 +138,7 @@ This file holds every idea for the project. Ideas are never deleted; only their 
 - **Result:** a "Draw your own" button opens a white page on the artwork. Each line turns into the chosen effect about 0.3 seconds after it is lifted. Closed shapes are filled, because filled shapes gave the cleanest waves in the tests, and thinner brushes than the smallest one turned into a tangle. The drawing is lost when the page closes, and it cannot be made with the keyboard. Drawing on top of a photo was left out, and came later with idea 39.
 
 ### 14. Live camera
-- **Status:** proposed
+- **Status:** in progress (chosen 2026-12-26, with Waves and Dots)
 - **Difficulty:** Hard. **Impact:** Medium.
 - **Now:** only still images are planned.
 - **After:** the effect is applied to the webcam in real time, and the user can take a picture.
