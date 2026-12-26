@@ -39,8 +39,6 @@ interface Options {
   use: (filter: Filter, settings: Settings) => void;
   /** Some effects cannot be used all the time. */
   allows: (filter: Filter) => boolean;
-  /** Called when the browser could not keep the looks. */
-  failed: () => void;
 }
 
 /** The looks the user saved. They stay in this browser. */
@@ -49,6 +47,7 @@ export class MyLooks {
   private readonly list = document.getElementById('my-looks')!;
   private readonly saveButton = document.getElementById('save-look') as HTMLButtonElement;
   private readonly editButton = document.getElementById('edit-looks') as HTMLButtonElement;
+  private readonly problem = document.getElementById('look-problem')!;
   private editing = false;
   private shown: { link: string; filter: Filter; button: HTMLButtonElement }[] = [];
 
@@ -153,10 +152,11 @@ export class MyLooks {
   }
 
   private write(looks: Look[]) {
+    this.problem.hidden = true;
     try {
       localStorage.setItem(STORED, JSON.stringify(looks));
     } catch {
-      this.options.failed();
+      this.problem.hidden = false;
     }
   }
 }

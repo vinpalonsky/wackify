@@ -79,6 +79,7 @@ test.describe('in a Spanish browser', () => {
     await visit(page);
     await expect(page.locator('html')).toHaveAttribute('lang', 'es');
     await expect(page.getByRole('button', { name: 'Sorpréndeme' })).toBeVisible();
+    await expect(page.locator('#link')).toHaveAttribute('placeholder', 'Pégalo aquí');
   });
 
   /** Words that stick out of their button, or buttons that stick out of their panel. */

@@ -103,7 +103,20 @@
               <button id="edit-looks" type="button" hidden></button>
               <button id="save-look" type="button"></button>
             </div>
+            <p id="look-problem" class="note" role="alert" hidden>
+              The look could not be saved. This browser does not let the page keep anything.
+            </p>
             <div id="my-looks"></div>
+            <details id="open-link">
+              <summary>Open a link</summary>
+              <label class="text">
+                Link to a look
+                <input id="link" type="text" inputmode="url" autocomplete="off" placeholder="Paste it here" />
+              </label>
+              <p id="link-problem" class="note" role="alert" hidden>
+                This is not a link to a look. Copy the whole link and paste it here.
+              </p>
+            </details>
           </div>
           <label class="toggle away" hidden>
             Move away from me

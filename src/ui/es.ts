@@ -22,6 +22,11 @@ export const es: Record<string, string> = {
   'Move away from me': 'Alejarse de mí',
   'My looks': 'Mis estilos',
   'Save this look': 'Guardar estilo',
+  'Open a link': 'Abrir un enlace',
+  'Link to a look': 'Enlace a un estilo',
+  'Paste it here': 'Pégalo aquí',
+  'This is not a link to a look. Copy the whole link and paste it here.':
+    'Este no es un enlace a un estilo. Copia el enlace completo y pégalo aquí.',
   'Look saved': 'Guardado',
   Edit: 'Editar',
   'Name of {name}': 'Nombre de {name}',

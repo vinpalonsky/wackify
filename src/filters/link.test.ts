@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { defaultsOf } from './filter.ts';
 import { filterById, filters } from './index.ts';
-import { linkOf, readLink } from './link.ts';
+import { findLink, linkOf, readLink } from './link.ts';
 import { styleSettings } from './looks.ts';
 
 const waves = filterById('waves');
@@ -55,4 +55,12 @@ test('a broken or dishonest link cannot give a setting a value it does not allow
 test('anything else is not a link', () => {
   for (const other of ['', '#', '#settings', '#effect=', '#effect=nope', '#effect=toString', '#%E0%A4%A'])
     expect(read(other)).toBeNull();
+});
+
+test('finds the link inside a pasted text', () => {
+  const link = '#effect=letters&text=HOLA+GATO&paper=ffffff';
+  expect(findLink(`https://vinpalonsky.github.io/wackify/${link}`)).toBe(link);
+  expect(findLink(`Look at this!\nhttps://example.com/${link} It is fun`)).toBe(link);
+  expect(findLink(link)).toBe(link);
+  expect(findLink('https://vinpalonsky.github.io/wackify/')).toBe('');
 });

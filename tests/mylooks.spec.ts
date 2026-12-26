@@ -110,7 +110,7 @@ test('explains it when the browser does not allow keeping anything', async ({ pa
   });
   await open(page);
   await button(page, 'Save this look').click();
-  await expect(page.getByRole('alert')).toContainText('could not be saved');
+  await expect(page.getByText('The look could not be saved.')).toBeInViewport();
   await expect(mine(page).locator('canvas')).toHaveCount(0);
 });
 

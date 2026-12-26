@@ -29,7 +29,7 @@ Wackify redraws any picture with waves, dots, your own words, a spiral or pen st
 - **Letters:** the picture is written with your own words. Darker areas get thicker letters. It can draw A to Z, Ñ, numbers and a few signs, and removes accents.
 - **Spiral:** a single line goes from the center to the corners, and gets thicker in darker areas.
 - **Pen:** strokes cross more often in darker areas. Change the space, thickness and angle, how loose the hand is, and whether it draws the outlines.
-- **My looks:** press Save this look to keep the effect with its colors and settings inside the app. Your looks appear with a small picture, and one press uses them again. Edit changes their names or deletes them.
+- **My looks:** press Save this look to keep the effect with its colors and settings inside the app. Your looks appear with a small picture, and one press uses them again. Edit changes their names or deletes them. Open a link takes the link of a shared look, which is how to bring one into the installed app: phones open links in the browser.
 - **Colors:** pick a palette, choose your own inks and paper, or use the colors of the picture.
 - **English or Spanish:** the page opens in the language of the browser, and the round button at the top changes it.
 - **Share a look:** the round button beside the save button makes a link with the effect, its colors and its settings, including the words in Letters. Whoever opens it sees that look and can use it on their own picture. Your picture is never part of the link.

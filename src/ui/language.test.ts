@@ -21,7 +21,7 @@ function allTexts(): Set<string> {
   const page = readFileSync('index.html', 'utf8');
   texts.add(page.match(/<title>(.+)<\/title>/)![1]);
   const body = page.slice(page.indexOf('<body>'));
-  for (const [, label] of body.matchAll(/aria-label="([^"]+)"/g)) texts.add(label);
+  for (const [, label] of body.matchAll(/(?:aria-label|placeholder)="([^"]+)"/g)) texts.add(label);
   for (const [, text] of body.matchAll(/>([^<>]*[a-z][^<>]*)</gi)) texts.add(text.trim().replace(/\s+/g, ' '));
   // In the code, texts are marked: t('...'), tell('...') and new Error('...').
   for (const file of ['src/main.ts', ...readdirSync('src/ui').map((name) => `src/ui/${name}`)]) {

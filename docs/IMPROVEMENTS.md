@@ -376,9 +376,18 @@ This file holds every idea for the project. Ideas are never deleted; only their 
 - **Result:** PNG and MP4 are chosen at the start. The image and the video each remember the last format until the page closes. Browsers that cannot record a video only offer GIF.
 
 ### 42. The logo looks different sometimes
-- **Status:** proposed (2026-12-26). It waits for the owner's decision.
+- **Status:** rejected (2026-12-26). The owner prefers that the logo keeps changing with the effect.
 - **Origin:** project owner, who saw another logo in the installed app on an iPhone.
 - **Difficulty:** Easy. **Impact:** Low.
 - **Now:** the logo is drawn with the effect in use, on purpose. The picture from the phone matches the logo of Pen with the style "Color pencils", so the phone draws it correctly.
 - **After:** either it stays as it is, or the logo is always the one with two waves, like the icon of the app.
 - **Risks:** a logo that changes can look like a mistake, and one that does not change is less playful.
+
+### 43. Open a link inside the app
+- **Status:** done (2026-12-26)
+- **Origin:** project owner, to bring looks into the installed app.
+- **Difficulty:** Easy. **Impact:** Medium.
+- **Now:** a link to a look opens in the browser. An iPhone never opens it in the installed app, and a website cannot change that.
+- **After:** the link can be pasted inside the app.
+- **Risks:** it takes a few more presses than opening a link.
+- **Result:** "Open a link", under My looks. The look appears as soon as the link is pasted, also when it is inside a longer message, and Back undoes it. Save this look then keeps it.

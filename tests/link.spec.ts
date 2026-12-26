@@ -100,3 +100,30 @@ test('the button is easy to touch and stays inside the panel', async ({ page }) 
   expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
   expect(box.x + box.width).toBeLessThanOrEqual(panel.x + panel.width - 4);
 });
+
+test('a link can be pasted inside the app, because phones open links in the browser', async ({ page }) => {
+  await open(page);
+  const cat = await look(page);
+  const field = page.getByRole('textbox', { name: 'Link to a look' });
+  await expect(field).toBeHidden();
+  await page.getByText('Open a link', { exact: true }).click();
+
+  await field.fill('https://vinpalonsky.github.io/wackify/');
+  // Beside the field, because on a phone the top of the page is out of sight.
+  const problem = page.getByText('This is not a link to a look.');
+  await expect(problem).toBeInViewport();
+  expect(await look(page)).toBe(cat);
+
+  await field.fill('For you: https://vinpalonsky.github.io/wackify/#effect=dots&spacing=20&paper=112233 bye');
+  await expect(effect(page, 'Dots')).toBeChecked();
+  await expect(page.locator('#setting-spacing')).toHaveValue('20');
+  await expect(page.getByLabel('Paper')).toHaveValue('#112233');
+  await expect(problem).toBeHidden();
+  await expect(field).toBeHidden();
+  await button(page, 'Save this look').click();
+  await expect(button(page, 'Dots 1')).toHaveAttribute('aria-pressed', 'true');
+
+  await button(page, 'Back').click();
+  await expect(effect(page, 'Waves')).toBeChecked();
+  await expect.poll(() => look(page)).toBe(cat);
+});

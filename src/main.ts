@@ -5,7 +5,7 @@ import type { Picture } from './engine/picture.ts';
 import { Renderer } from './engine/renderer.ts';
 import { canMove, defaultsOf, type Filter, type Settings } from './filters/filter.ts';
 import { filterById, filters } from './filters/index.ts';
-import { linkOf, readLink } from './filters/link.ts';
+import { findLink, linkOf, readLink } from './filters/link.ts';
 import { styleSettings, surprise } from './filters/looks.ts';
 import { Luck } from './filters/luck.ts';
 import catUrl from './samples/cat.svg?url';
@@ -199,8 +199,6 @@ const myLooks = new MyLooks({
   current: () => ({ filter: filterById(current), settings: settings[current] }),
   use: useLook,
   allows: (filter) => !camera.isOpen || isLive(filter),
-  failed: () =>
-    tell('The look could not be saved. This browser does not let the page keep anything.'),
 });
 
 function goBack() {
@@ -550,11 +548,25 @@ shareButton.addEventListener('click', async () => {
   sharedTimer = window.setTimeout(() => (shared.textContent = ''), 5000);
 });
 
-addEventListener('hashchange', () => {
-  const look = readLink(filters, location.hash);
-  if (!look) return;
+function openLink(link: string): boolean {
+  const look = readLink(filters, link);
+  if (!look) return false;
   if (camera.isOpen) leaveCamera();
   useLook(look.filter, look.settings);
+  return true;
+}
+addEventListener('hashchange', () => openLink(location.hash));
+
+// Phones open links in the browser, so in the installed app they are pasted.
+const linkField = find<HTMLInputElement>('link');
+linkField.addEventListener('input', () => {
+  const opened = openLink(findLink(linkField.value));
+  find('link-problem').hidden = opened || !linkField.value.trim();
+  if (!opened) return;
+  linkField.value = '';
+  const box = find<HTMLDetailsElement>('open-link');
+  box.open = false;
+  box.querySelector('summary')!.focus();
 });
 
 /** The button names the other language, in that language. */

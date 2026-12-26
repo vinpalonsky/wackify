@@ -573,6 +573,16 @@ header p {
   opacity: 0.45;
   cursor: default;
 }
+.note {
+  margin: var(--step) 0 0;
+  font-weight: 700;
+}
+#open-link {
+  margin-top: var(--step);
+}
+#open-link summary {
+  padding-block: 0.625rem;
+}
 .edit-looks {
   display: grid;
   gap: var(--step);
