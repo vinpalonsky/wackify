@@ -67,6 +67,8 @@ export const dots = defineFilter({
     };
   },
 
+  shrink: (s, scale) => ({ ...s, spacing: s.spacing * scale }),
+
   draw(picture, s, turn) {
     const { width, height } = picture;
     const groups = new PathsByColor();

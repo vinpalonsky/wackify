@@ -6,6 +6,8 @@ import { PathsByColor, colorControls, difference, inkNeeded, inks, surpriseColor
 import { choice, color, defineFilter, range, toggle } from './filter.ts';
 import { meltControl, reshape, shapeAt, shapeControl, surpriseShape } from './shape.ts';
 
+/** With a camera, lines join and split all the time, so their waves cannot depend on their size. */
+const LIVE_SIZE = 0.6;
 /** Distance from an edge at which to look at the areas on both sides of it. */
 const SIDE = 6;
 
@@ -108,6 +110,14 @@ export const waves = defineFilter({
     };
   },
 
+  shrink: (s, scale) => ({
+    ...s,
+    frequency: s.frequency / scale,
+    height: s.height * scale,
+    thickness: s.thickness * scale,
+    rows: s.rows * scale,
+  }),
+
   draw(picture, s, turn = 0) {
     const travel = turn * 360;
     const slide = s.slide + travel;
@@ -118,12 +128,16 @@ export const waves = defineFilter({
     const crossing = new PathsByColor();
     const react = s.react / 100;
 
-    for (const exact of findEdges(picture, s.detail)) {
+    const { memory } = picture;
+    memory?.start(picture.width, picture.height);
+    for (const found of findEdges(picture, s.detail)) {
+      const calm = length * Math.sqrt(LIVE_SIZE);
+      const { edge: exact, shift: before } = memory?.follow(found, calm) ?? { edge: found, shift: 0 };
       const edge = reshape(exact, shape);
       // A simpler outline is shorter, so its waves shrink too and their number stays the same.
       const shrink = (edge.points.length - 2) / (exact.points.length - 2);
       // Small shapes, such as eyes, get smaller waves so they stay recognizable.
-      const small = Math.min(1, Math.max(0.25, exact.points.length / 2 / 400));
+      const small = memory ? LIVE_SIZE : Math.min(1, Math.max(0.25, exact.points.length / 2 / 400));
       const wave = {
         length: length * Math.sqrt(small) * shrink,
         height: (x: number, y: number, nx: number, ny: number) => {
@@ -135,7 +149,7 @@ export const waves = defineFilter({
         },
       };
       const drawWave = (to: PathsByColor, ink: string, shift: number) => {
-        const points = waveAlong(edge, { ...wave, shift });
+        const points = waveAlong(edge, { ...wave, shift: shift + before });
         if (s.colors === 'ink') to.add(ink, linePath(points, edge.closed));
         else addInPhotoColors(to, points, edge, picture, s.paper);
       };

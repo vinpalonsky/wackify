@@ -139,7 +139,12 @@ header p {
   touch-action: none;
 }
 .drawing .on-artwork,
-.drawing .intake > :not(.tools, .problem) {
+.drawing .intake > :not(.tools, .problem),
+.filming .on-artwork,
+.filming .intake > :not(.tools, .problem),
+.drawing .away,
+.filming .away,
+.filming .save {
   display: none;
 }
 
@@ -719,6 +724,12 @@ details .group {
   background: var(--peach);
   color: var(--plum);
   font-weight: 700;
+}
+.choice label:has(:disabled) {
+  opacity: 0.45;
+}
+.choice :disabled {
+  cursor: default;
 }
 /* Three effects in the first row and two in the second. */
 .effects .choice {

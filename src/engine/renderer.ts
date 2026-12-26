@@ -5,6 +5,7 @@ import type { Picture } from './picture.ts';
 export type Request =
   | { type: 'picture'; picture: Picture }
   | { type: 'draw'; job: number; filter: string; settings: Settings }
+  | { type: 'live'; job: number; frame: Picture; filter: string; settings: Settings }
   | { type: 'frame'; job: number; index: number; filter: string; settings: Settings };
 export type Reply = { job: number; drawing: Drawing } | { job: number; error: string };
 

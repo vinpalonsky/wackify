@@ -138,7 +138,7 @@ This file holds every idea for the project. Ideas are never deleted; only their 
 - **Result:** a "Draw your own" button opens a white page on the artwork. Each line turns into the chosen effect about 0.3 seconds after it is lifted. Closed shapes are filled, because filled shapes gave the cleanest waves in the tests, and thinner brushes than the smallest one turned into a tangle. The drawing is lost when the page closes, and it cannot be made with the keyboard. Drawing on top of a photo was left out, and came later with idea 39.
 
 ### 14. Live camera
-- **Status:** proposed
+- **Status:** done (2026-12-26)
 - **Difficulty:** Hard. **Impact:** Medium.
 - **Now:** only still images are planned.
 - **After:** the effect is applied to the webcam in real time, and the user can take a picture.
@@ -148,6 +148,7 @@ This file holds every idea for the project. Ideas are never deleted; only their 
   - With pictures of 480 pixels, edges from brightness instead of three colors, and two frames in progress at once, Waves takes 34 ms per frame, close to 30 per second. With the slow processor, 320 pixels give about 13 per second.
   - Waves flicker badly today: every line starts at its strongest pixel, and noise changes which one that is. Mixing each frame with the ones before, one wave size for all lines, and continuing the phase of the frame before cut the flicker on a still scene from 100% to 18% of the ink. Dots need only the mixing. Its cost: during fast movements the mixed picture is blurry, and some lines disappear until it is still again.
   - Pen stays too slow on phones, about 5 per second at best.
+- **Result:** a "Camera" button, with Waves and Dots only. "Take the picture" keeps the frame as a normal picture of full quality, so its small shapes get smaller waves than in the live view. With a simulated camera on a laptop, Waves reach about 20 frames per second and Dots 28. Slow devices change to a smaller frame by themselves. The mixing now looks at blocks of 8 by 8 pixels to tell movement from noise: on a still scene with normal noise 7% of the ink changes instead of 39%, and moving scenes keep at least 95% of their lines. Still to check: a real camera, a face in a dim room, and real phones (idea 38).
 
 ---
 

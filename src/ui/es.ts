@@ -110,6 +110,17 @@ export const es: Record<string, string> = {
   Bubblegum: 'Chicle',
   Pencil: 'Lápiz',
   Lava: 'Lava',
+  Camera: 'Cámara',
+  'Camera tools': 'Herramientas de la cámara',
+  'Take the picture': 'Tomar la foto',
+  'Other camera': 'Otra cámara',
+  Cancel: 'Cancelar',
+  'The camera is blocked. Allow it for this page in your browser, and try again.':
+    'La cámara está bloqueada. Permítela para esta página en tu navegador y vuelve a intentarlo.',
+  'No camera was found.': 'No se encontró ninguna cámara.',
+  'The camera could not start. Another program may be using it.':
+    'La cámara no pudo iniciarse. Puede que otro programa la esté usando.',
+  'The camera stopped.': 'La cámara se detuvo.',
   'Drawing tools': 'Herramientas de dibujo',
   'Page to draw on': 'Hoja para dibujar',
   Color: 'Color',

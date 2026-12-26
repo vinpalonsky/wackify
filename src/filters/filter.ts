@@ -59,6 +59,11 @@ export interface Filter<C extends Controls = Controls> {
   draw(picture: Picture, settings: SettingsOf<C>, turn?: number): Drawing;
   /** Ready-made looks by name. Settings that are left out get their starting value. */
   styles?: Record<string, Partial<SettingsOf<C>>>;
+  /**
+   * Settings that give the same pattern on a smaller picture. Only filters that are fast enough
+   * for a camera have it, because its frames are smaller than other pictures.
+   */
+  shrink?(settings: SettingsOf<C>, scale: number): SettingsOf<C>;
   /** Random settings for "Surprise me", within limits that always look good. */
   surprise?(luck: Luck): Partial<SettingsOf<C>>;
 }
