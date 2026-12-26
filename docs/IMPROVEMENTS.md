@@ -207,7 +207,7 @@ This file holds every idea for the project. Ideas are never deleted; only their 
 - **Risks:** it is cheap if built from the start and more expensive later.
 
 ### 23. English and Spanish
-- **Status:** proposed
+- **Status:** in progress (chosen 2026-12-25)
 - **Difficulty:** Easy. **Impact:** Low.
 - **Now:** the older projects are in English.
 - **After:** the user can switch the page between both languages.
