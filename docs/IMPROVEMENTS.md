@@ -130,11 +130,12 @@ This file holds every idea for the project. Ideas are never deleted; only their 
 - **Result:** Letters, Spiral and Pen, each with five styles, a place in Surprise me and its own movement. Letters uses words chosen by the user and an alphabet of simple pen lines made for the app, so no font license is needed. Small details, such as eyes, get lost in letters. A wavy version of the spiral was tried and left out, because photos with little contrast almost disappeared in it. With picture colors, an SVG file can reach 1.5 MB, and a GIF of the spiral 4.6 MB.
 
 ### 13. Draw your own picture
-- **Status:** in progress (chosen 2026-12-25)
+- **Status:** done (2026-12-25)
 - **Difficulty:** Medium. **Impact:** Medium.
 - **Now:** `drawing-to-svg` lets people draw with the mouse, but only as a separate desktop program.
 - **After:** people without a suitable image can draw in the page and see the drawing become waves.
 - **Risks:** it adds a second way to start, which could distract from uploading an image.
+- **Result:** a "Draw your own" button opens a white page on the artwork. Each line turns into the chosen effect about 0.3 seconds after it is lifted. Closed shapes are filled, because filled shapes gave the cleanest waves in the tests, and thinner brushes than the smallest one turned into a tangle. The drawing is lost when the page closes, and it cannot be made with the keyboard. Drawing on top of a photo was left out.
 
 ### 14. Live camera
 - **Status:** proposed

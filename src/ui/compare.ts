@@ -46,6 +46,11 @@ export class Compare {
     resized.observe(artwork.parentElement!);
   }
 
+  close() {
+    this.options.overlay.hidden = true;
+    this.options.button.setAttribute('aria-pressed', 'false');
+  }
+
   /** Call it together with the drawing of a picture, so both change at the same time. */
   show(picture: Picture) {
     if (picture === this.picture) return;
