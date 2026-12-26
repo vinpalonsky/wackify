@@ -148,7 +148,7 @@ This file holds every idea for the project. Ideas are never deleted; only their 
   - With pictures of 480 pixels, edges from brightness instead of three colors, and two frames in progress at once, Waves takes 34 ms per frame, close to 30 per second. With the slow processor, 320 pixels give about 13 per second.
   - Waves flicker badly today: every line starts at its strongest pixel, and noise changes which one that is. Mixing each frame with the ones before, one wave size for all lines, and continuing the phase of the frame before cut the flicker on a still scene from 100% to 18% of the ink. Dots need only the mixing. Its cost: during fast movements the mixed picture is blurry, and some lines disappear until it is still again.
   - Pen stays too slow on phones, about 5 per second at best.
-- **Result:** a "Camera" button, with Waves and Dots only. "Take the picture" keeps the frame as a normal picture of full quality, so its small shapes get smaller waves than in the live view. With a simulated camera on a laptop, Waves reach about 20 frames per second and Dots 28. Slow devices change to a smaller frame by themselves. The mixing now looks at blocks of 8 by 8 pixels to tell movement from noise: on a still scene with normal noise 7% of the ink changes instead of 39%, and moving scenes keep at least 95% of their lines. Still to check: a real camera, a face in a dim room, and real phones (idea 38).
+- **Result:** a "Camera" button, with Waves and Dots only. "Take the picture" keeps the frame as a normal picture of full quality, so its small shapes get smaller waves than in the live view. With a simulated camera on a laptop, Waves reach about 20 frames per second and Dots 28. Slow devices change to a smaller frame by themselves. The mixing now looks at blocks of 8 by 8 pixels to tell movement from noise: on a still scene with normal noise 7% of the ink changes instead of 39%, and moving scenes keep at least 95% of their lines. The owner tried it on an iPhone 16 Pro (2026-12-26): it was smooth, even with full detail and shapes filled with waves. Still to check: a dim room, and slower phones (idea 38).
 
 ---
 
@@ -340,7 +340,7 @@ This file holds every idea for the project. Ideas are never deleted; only their 
 - **Risks:** both browsers are free but a large download, and every publication takes longer. WebKit on Linux is close to Safari, but not the same.
 
 ### 38. Try it on real phones
-- **Status:** proposed (2026-12-24)
+- **Status:** in progress (proposed 2026-12-24). The camera works well on an iPhone 16 Pro with Chrome (2026-12-26). The other parts of the site, an Android phone and an older phone are still to be tried.
 - **Origin:** noticed while adding the touch effect.
 - **Difficulty:** Easy. **Impact:** Medium.
 - **Now:** phones are only simulated: their screen size and one finger.
