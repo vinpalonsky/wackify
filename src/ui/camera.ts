@@ -132,6 +132,8 @@ export class Camera {
   };
 
   private send() {
+    // In another tab nobody sees it, and it would only use up the battery.
+    if (document.hidden) return;
     if (this.busy || !this.worker || !this.isReady || this.video.currentTime === this.lastTime) return;
     this.lastTime = this.video.currentTime;
     this.busy = true;

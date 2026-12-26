@@ -31,6 +31,7 @@ Wackify redraws any picture with waves, dots, your own words, a spiral or pen st
 - **Pen:** strokes cross more often in darker areas. Change the space, thickness and angle, how loose the hand is, and whether it draws the outlines.
 - **Colors:** pick a palette, choose your own inks and paper, or use the colors of the picture.
 - **English or Spanish:** the page opens in the language of the browser, and the round button at the top changes it.
+- **Share a look:** the round button beside the save buttons makes a link with the effect, its colors and its settings, including the words in Letters. Whoever opens it sees that look and can use it on their own picture. Your picture is never part of the link.
 - Save a PNG (a normal image, 3200 pixels on its long side) or an SVG (stays sharp at any size).
 
 Pictures never leave your device: there is no server, and the published page is not allowed to connect to other sites. The only thing Wackify remembers is the language you choose, and it stays in your browser.
@@ -92,6 +93,8 @@ Then add it to the list in `src/filters/index.ts`:
 ```ts
 export const filters: Filter[] = [waves, dots, letters, spiral, pen, stripes];
 ```
+
+Links to a look are made from the same list of settings, by `src/filters/link.ts`. Do not rename a setting or an effect after publishing it, because old links would no longer find it.
 
 Every text is written in English in the code. Add its Spanish version to `src/ui/es.ts`; `npm test` lists the ones that are missing. In the page's own code, wrap the text in `t('...')`.
 

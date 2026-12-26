@@ -166,6 +166,27 @@ test('choosing another picture turns the camera off', async ({ page }) => {
   await expect(button(page, 'Move')).toBeVisible();
 });
 
+test('opening a shared look turns the camera off', async ({ page }) => {
+  await openCamera(page);
+  await page.evaluate(() => (location.hash = '#effect=pen'));
+  await expect(effect(page, 'Pen')).toBeChecked();
+  await expect(button(page, 'Take the picture')).toBeHidden();
+  expect(await tracks(page)).toEqual(['video ended']);
+});
+
+test('nothing is drawn while the page is out of sight', async ({ page }) => {
+  await openCamera(page);
+  const setHidden = (hidden: boolean) =>
+    page.evaluate((value) => Object.defineProperty(document, 'hidden', { value, configurable: true }), hidden);
+  await setHidden(true);
+  await page.waitForTimeout(500);
+  const last = await look(page);
+  await page.waitForTimeout(700);
+  expect(await look(page)).toBe(last);
+  await setHidden(false);
+  await expectLive(page);
+});
+
 test('a camera that stops by itself is explained', async ({ page }) => {
   const cat = await openCamera(page);
   await page.evaluate(() => {

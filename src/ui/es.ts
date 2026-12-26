@@ -152,6 +152,11 @@ export const es: Record<string, string> = {
   'Try the cat sample': 'Probar con el gato',
   'Try the lighthouse sample': 'Probar con el faro',
   'Try the macaw sample': 'Probar con el guacamayo',
+  'Share this look': 'Compartir este estilo',
+  'Link copied. It has this look, but not your picture.':
+    'Enlace copiado. Lleva este estilo, pero no tu imagen.',
+  'The link could not be copied, so it is now in the address bar. Copy it from there.':
+    'No se pudo copiar el enlace, así que ahora está en la barra de direcciones. Cópialo desde ahí.',
   'Saving…': 'Guardando…',
   'Recording…': 'Grabando…',
   'Making it…': 'Creándolo…',
