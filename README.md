@@ -6,9 +6,9 @@ Wackify redraws any picture with waves, dots, your own words, a spiral or pen st
 
 ![The Wackify page showing a macaw drawn with colored waves](docs/images/app.jpg)
 
-| Moving waves | Filled with waves | Dots |
-| --- | --- | --- |
-| ![A cat drawn with two waves that travel in opposite ways](docs/images/moving.gif) | ![The same cat filled with rows of waves on dark paper](docs/images/filled.jpg) | ![The same cat drawn with pink dots](docs/images/dots.jpg) |
+| Moving waves | Melting shapes | Filled with waves | Dots |
+| --- | --- | --- | --- |
+| ![A cat drawn with two waves that travel in opposite ways](docs/images/moving.gif) | ![The cat melts into soft blobs and forms again](docs/images/melting.gif) | ![The same cat filled with rows of waves on dark paper](docs/images/filled.jpg) | ![The same cat drawn with pink dots](docs/images/dots.jpg) |
 
 | Letters | Spiral | Pen |
 | --- | --- | --- |
@@ -17,8 +17,9 @@ Wackify redraws any picture with waves, dots, your own words, a spiral or pen st
 ## What you can do
 
 - Choose, drop or paste a picture, or try a sample. The result appears by itself and follows every change.
-- **Styles:** pick one of five ready-made looks for each effect, or press Surprise me for a random one. Back returns to the look before it, and Reset to the starting settings.
+- **Styles:** pick a ready-made look for each effect, or press Surprise me for a random one. Back returns to the look before it, and Reset to the starting settings.
 - **Waves:** change the detail, frequency, height and thickness. Use one or two waves, shift them against each other, and fill the shapes with more waves.
+- **Shape:** in Waves, and in the outlines of Pen, a slider takes the shapes from soft blobs to the exact outline. While the drawing moves, a switch makes them melt and form again.
 - **Movement:** press Move and the waves travel along the edges, together or in opposite ways. Dots drift across the picture or pulse in a soft ripple, words flow, the spiral turns, and the pen draws the picture again and again. Save the result as a video of about 3 seconds or as a GIF that repeats without a jump.
 - **Touch:** the lines and dots move away from the mouse or finger, and spring back when it leaves. Saved files stay as they were. The switch "Move away from me" turns it off.
 - **Compare:** press Compare and drag the divider to see the original picture next to the drawing. It also works with the arrow keys, and while the drawing moves.
@@ -99,7 +100,7 @@ There are five kinds of setting: `range`, `color`, `toggle`, `choice` and `text`
 
 1. `src/ui/load.ts` opens the picture and resizes it to 800 pixels on its long side.
 2. `src/engine/worker.ts` runs the filter in the background, so the page never freezes. `renderer.ts` skips outdated settings while you drag a slider.
-3. `src/engine/edges.ts` finds where the color changes and joins those pixels into smooth lines. `wave.ts` bends the lines into waves.
+3. `src/engine/edges.ts` finds where the color changes and joins those pixels into smooth lines. `fourier.ts` can rebuild each line from only a few simple waves (a Fourier series), which gives the soft shapes. `wave.ts` bends the lines into waves.
 4. The filter returns a list of SVG paths. The screen, the PNG and the SVG are all made from that same list.
 5. To move, `src/engine/loop.ts` prepares the 24 frames of one loop with several background workers, and `src/ui/motion.ts` replays them. That keeps busy pictures smooth.
 6. To move away from the pointer, `src/ui/touch.ts` stretches the finished image on a layer above the artwork, using WebGL (drawing with the graphics card). It works for every filter, and takes the same time for simple and busy pictures. Without a graphics card it would be slow, so the switch is hidden.
@@ -118,6 +119,6 @@ To pause publishing, change the repository variable `PUBLISH` to anything other 
 - Lighthouse: [photo by Alex Chan](https://commons.wikimedia.org/wiki/File:Happisburgh_Lighthouse_up_close.jpg), CC0.
 - Typeface: [Shantell Sans](https://github.com/arrowtype/shantell-sans), SIL Open Font License.
 - GIF files: [gifenc](https://github.com/mattdesl/gifenc) by Matt DesLauriers, MIT license.
-- The idea grew out of [fourier-series-drawings](https://github.com/vinpalonsky/fourier-series-drawings).
+- The idea grew out of [fourier-series-drawings](https://github.com/vinpalonsky/fourier-series-drawings). The Shape slider uses the same formula, without showing the rotating arrows.
 
 Ideas for the future are in [docs/IMPROVEMENTS.md](docs/IMPROVEMENTS.md). The code uses the [MIT license](LICENSE).

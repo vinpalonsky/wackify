@@ -99,11 +99,12 @@ This file holds every idea for the project. Ideas are never deleted; only their 
 - **Risks:** outlines and rows together can look crowded, so the rows need thinner lines.
 
 ### 9. "Simplify" slider based on the Fourier project
-- **Status:** in progress (chosen 2026-12-25)
+- **Status:** done (2026-12-25)
 - **Difficulty:** Medium. **Impact:** Medium.
 - **Now:** the maths in `fourier-series-drawings/functions.py` rebuilds a shape from a sum of waves, but it is only used to move the arrows.
 - **After:** a slider rebuilds each closed outline with fewer or more waves, from a soft blob to the exact shape. No arrows are shown. This gives the Fourier project a real role in the app.
 - **Risks:** it works best with closed outlines. The number of waves must stay at or below the number of points, because the original code gave an error of 14 pixels on a 20-pixel square with 201 arrows and 100 points.
+- **Result:** a Shape slider in Waves and in the outlines of Pen, a switch that makes shapes melt and form again while they move, and the style Jelly. In the two sample photos only 2 to 6% of the outline length is closed, so open lines got their own version that keeps their ends in place. At the blob end, outlines that touch can separate. The waves that fill shapes and the shading of Pen keep the exact shape.
 
 ### 10. Use the colors of the image, or ready-made palettes
 - **Status:** done (2026-12-24)

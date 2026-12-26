@@ -290,6 +290,9 @@ header p {
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: var(--step);
 }
+.styles:has(:nth-child(6)) {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
 .styles button {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
