@@ -31,9 +31,11 @@ Wackify redraws any picture with waves, dots, your own words, a spiral or pen st
 - **Pen:** strokes cross more often in darker areas. Change the space, thickness and angle, how loose the hand is, and whether it draws the outlines.
 - **Colors:** pick a palette, choose your own inks and paper, or use the colors of the picture.
 - **English or Spanish:** the page opens in the language of the browser, and the round button at the top changes it.
+- **Share a look:** the round button beside the save buttons makes a link with the effect, its colors and its settings, including the words in Letters. Whoever opens it sees that look and can use it on their own picture. Your picture is never part of the link.
 - Save a PNG (a normal image, 3200 pixels on its long side) or an SVG (stays sharp at any size).
+- **Install it:** Wackify can be an app with its own icon, and it works without internet after the first visit. On an iPhone, open the share menu and choose "Add to Home Screen". On Android and on a computer, Chrome offers it in its menu.
 
-Pictures never leave your device: there is no server, and the published page is not allowed to connect to other sites. The only thing Wackify remembers is the language you choose, and it stays in your browser.
+Pictures never leave your device: there is no server, and the published page is not allowed to connect to other sites. Wackify only keeps the language you choose and a copy of its own files, about half a megabyte, and both stay in your browser.
 
 ## Run it on your computer
 
@@ -93,6 +95,8 @@ Then add it to the list in `src/filters/index.ts`:
 export const filters: Filter[] = [waves, dots, letters, spiral, pen, stripes];
 ```
 
+Links to a look are made from the same list of settings, by `src/filters/link.ts`. Do not rename a setting or an effect after publishing it, because old links would no longer find it.
+
 Every text is written in English in the code. Add its Spanish version to `src/ui/es.ts`; `npm test` lists the ones that are missing. In the page's own code, wrap the text in `t('...')`.
 
 To make a filter move, add a `speed` setting with `motion: true`, and the page shows the Move button. `draw` then gets a third value, `turn`: the moment of the loop, from 0 to 1. Both ends must look the same, so the loop repeats without a jump. `src/filters/dots.ts` has two examples. Settings with `motion: true` appear only while the drawing moves.
@@ -110,6 +114,7 @@ There are five kinds of setting: `range`, `color`, `toggle`, `choice` and `text`
 5. To move, `src/engine/loop.ts` prepares the 24 frames of one loop with several background workers, and `src/ui/motion.ts` replays them. That keeps busy pictures smooth.
 6. To move away from the pointer, `src/ui/touch.ts` stretches the finished image on a layer above the artwork, using WebGL (drawing with the graphics card). It works for every filter, and takes the same time for simple and busy pictures. Without a graphics card it would be slow, so the switch is hidden.
 7. With the camera, `src/ui/camera.ts` sends a small frame to a background worker each time the last one is ready. `src/engine/live.ts` removes the noise by mixing each frame with the ones before, except where something moves. It also remembers where the waves were, because without that they would jump in every frame.
+8. `src/offline.js` keeps a copy of the app in the browser (a service worker). With internet, the page always comes from the site, so a new version shows at once. Without it, or if the connection takes more than 4 seconds, the copy opens. The build lists the files to keep in `vite.config.ts`. It only runs in the built app, not with `npm run dev`.
 
 It is built with TypeScript and Vite, without a user interface framework.
 

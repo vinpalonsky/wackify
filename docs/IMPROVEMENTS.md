@@ -148,7 +148,7 @@ This file holds every idea for the project. Ideas are never deleted; only their 
   - With pictures of 480 pixels, edges from brightness instead of three colors, and two frames in progress at once, Waves takes 34 ms per frame, close to 30 per second. With the slow processor, 320 pixels give about 13 per second.
   - Waves flicker badly today: every line starts at its strongest pixel, and noise changes which one that is. Mixing each frame with the ones before, one wave size for all lines, and continuing the phase of the frame before cut the flicker on a still scene from 100% to 18% of the ink. Dots need only the mixing. Its cost: during fast movements the mixed picture is blurry, and some lines disappear until it is still again.
   - Pen stays too slow on phones, about 5 per second at best.
-- **Result:** a "Camera" button, with Waves and Dots only. "Take the picture" keeps the frame as a normal picture of full quality, so its small shapes get smaller waves than in the live view. With a simulated camera on a laptop, Waves reach about 20 frames per second and Dots 28. Slow devices change to a smaller frame by themselves. The mixing now looks at blocks of 8 by 8 pixels to tell movement from noise: on a still scene with normal noise 7% of the ink changes instead of 39%, and moving scenes keep at least 95% of their lines. Still to check: a real camera, a face in a dim room, and real phones (idea 38).
+- **Result:** a "Camera" button, with Waves and Dots only. "Take the picture" keeps the frame as a normal picture of full quality, so its small shapes get smaller waves than in the live view. With a simulated camera on a laptop, Waves reach about 20 frames per second and Dots 28. Slow devices change to a smaller frame by themselves. The mixing now looks at blocks of 8 by 8 pixels to tell movement from noise: on a still scene with normal noise 7% of the ink changes instead of 39%, and moving scenes keep at least 95% of their lines. The owner tried it on an iPhone 16 Pro (2026-12-26): it was smooth, even with full detail and shapes filled with waves. Phones can get warm, because the camera and the drawing work all the time. It asks for 30 frames per second at most, and draws nothing while the page is out of sight. Still to check: a dim room, and slower phones (idea 38).
 
 ---
 
@@ -199,11 +199,12 @@ This file holds every idea for the project. Ideas are never deleted; only their 
 - **Risks:** sliders are harder to use precisely on small screens.
 
 ### 21. Share a link with the settings
-- **Status:** proposed
+- **Status:** done (2026-12-26)
 - **Difficulty:** Easy. **Impact:** Medium.
 - **Now:** a nice combination of settings could not be shared.
 - **After:** the link stores the effect and its settings, so another person can use the same style on their own image. The image is never included.
 - **Risks:** old links should keep working when settings change.
+- **Result:** a round button beside the save buttons. It opens the share menu on phones and copies the link everywhere else. The link has every setting written out, so it keeps its look when the starting values change, and a value that is not allowed is ignored. Everything goes after the #, which browsers do not send to the server.
 
 ### 22. Accessibility
 - **Status:** done (2026-12-24)
@@ -274,11 +275,12 @@ This file holds every idea for the project. Ideas are never deleted; only their 
 - **Risks:** the owner must choose the license. MIT is a common, permissive option.
 
 ### 31. Install the app and use it offline
-- **Status:** proposed
+- **Status:** done (2026-12-26)
 - **Difficulty:** Easy. **Impact:** Low.
 - **Now:** a website needs a connection to open.
 - **After:** the app can be installed on a phone or computer and works without internet.
 - **Risks:** people may keep seeing an old version if updates are handled badly.
+- **Result:** the site has an icon and the files that browsers need to install it, and keeps a copy of itself of about half a megabyte. With internet the newest version always opens; the copy is only for when there is none or it is very slow. Still to check on a real phone: installing it, and saving files from the installed app.
 
 ---
 
@@ -340,7 +342,7 @@ This file holds every idea for the project. Ideas are never deleted; only their 
 - **Risks:** both browsers are free but a large download, and every publication takes longer. WebKit on Linux is close to Safari, but not the same.
 
 ### 38. Try it on real phones
-- **Status:** proposed (2026-12-24)
+- **Status:** in progress (proposed 2026-12-24). The camera works well on an iPhone 16 Pro with Chrome (2026-12-26). The other parts of the site, an Android phone and an older phone are still to be tried.
 - **Origin:** noticed while adding the touch effect.
 - **Difficulty:** Easy. **Impact:** Medium.
 - **Now:** phones are only simulated: their screen size and one finger.

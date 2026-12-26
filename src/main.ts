@@ -5,6 +5,7 @@ import type { Picture } from './engine/picture.ts';
 import { Renderer } from './engine/renderer.ts';
 import { canMove, defaultsOf, type Filter, type Settings } from './filters/filter.ts';
 import { filterById, filters } from './filters/index.ts';
+import { linkOf, readLink } from './filters/link.ts';
 import { styleSettings, surprise } from './filters/looks.ts';
 import { Luck } from './filters/luck.ts';
 import catUrl from './samples/cat.svg?url';
@@ -153,11 +154,15 @@ function redraw() {
   logoRenderer.draw(current, logoSettings(current, settings[current]));
 }
 
-function change(changes: Settings) {
+function keep(changes: Settings) {
   for (const [key, value] of Object.entries(changes)) {
     for (const [id, values] of Object.entries(settings))
       if (key in values && (id === current || SHARED.includes(key))) values[key] = value;
   }
+}
+
+function change(changes: Settings) {
+  keep(changes);
   showSettings();
   // The speed changes how the frames are played, not the frames.
   if (Object.keys(changes).join() === 'speed') return;
@@ -473,6 +478,35 @@ saveWith(motionButtons[0], () => t('Recording…'), () => saveVideo(mover.frames
 saveWith(motionButtons[1], () => t('Making it…'), () => saveGif(mover.frames, speed(), outputName()));
 for (const button of stillButtons) button.disabled = true;
 
+/** Sharing a look: a link with the effect and its settings, but never the picture. */
+const shareButton = find<HTMLButtonElement>('share');
+const shared = find('shared');
+let sharedTimer = 0;
+shareButton.addEventListener('click', async () => {
+  const url = new URL(linkOf(filterById(current), settings[current]), location.href).href;
+  tell('');
+  try {
+    // Phones have a menu to send things to other apps. Everywhere else, copying is simpler.
+    if (navigator.share && matchMedia('(pointer: coarse)').matches)
+      return await navigator.share({ title: 'Wackify', url });
+    await navigator.clipboard.writeText(url);
+  } catch (error) {
+    if ((error as DOMException).name === 'AbortError') return;
+    history.replaceState(null, '', url);
+    return tell('The link could not be copied, so it is now in the address bar. Copy it from there.');
+  }
+  shared.textContent = t('Link copied. It has this look, but not your picture.');
+  clearTimeout(sharedTimer);
+  sharedTimer = window.setTimeout(() => (shared.textContent = ''), 5000);
+});
+
+addEventListener('hashchange', () => {
+  const look = readLink(filters, location.hash);
+  if (!look) return;
+  if (camera.isOpen) leaveCamera();
+  useLook(look.filter, look.settings);
+});
+
 /** The button names the other language, in that language. */
 const OTHER = {
   en: { language: 'es', short: 'ES', label: 'Ver en español' },
@@ -492,6 +526,7 @@ function showLanguage() {
   languageButton.setAttribute('aria-label', other.label);
 
   showPageTexts();
+  shareButton.title = shareButton.getAttribute('aria-label')!;
   sampleButtons.forEach((button, i) => button.setAttribute('aria-label', samples[i].label()));
   showEffects();
   useFilter(current);
@@ -505,9 +540,18 @@ languageButton.addEventListener('click', () => {
   showLanguage();
 });
 
+const firstLook = readLink(filters, location.hash);
+if (firstLook) {
+  current = firstLook.filter.id;
+  keep(firstLook.settings);
+}
 showLanguage();
 usePicture(samples[0].url, samples[0].name);
 logoPicture().then((picture) => {
   logoRenderer.setPicture(picture);
   logoRenderer.draw(current, logoSettings(current, settings[current]));
 });
+
+// A copy for use without internet. The app works the same if the browser does not allow it.
+if (import.meta.env.PROD && 'serviceWorker' in navigator)
+  addEventListener('load', () => navigator.serviceWorker.register('./offline.js').catch(() => {}));

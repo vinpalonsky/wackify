@@ -99,6 +99,9 @@ header p {
 :lang(es) .looks .surprise {
   font-size: 1rem;
 }
+:lang(es) .save button {
+  font-size: 0.9375rem;
+}
 :lang(es) .styles {
   column-gap: 0.375rem;
 }
@@ -803,12 +806,15 @@ details .group {
 
 .save {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  position: relative;
+  grid-template-columns: 1fr 1fr 3rem;
   gap: var(--step);
   padding: calc(var(--step) * 2) calc(var(--step) * 3) calc(var(--step) * 3);
 }
 .save button {
   min-height: 3rem;
+  padding-inline: 0.25rem;
+  white-space: nowrap;
   border: 0;
   border-radius: 99rem;
   background: var(--marigold);
@@ -822,6 +828,31 @@ details .group {
 .save button:disabled {
   opacity: 0.5;
   cursor: default;
+}
+.save #share {
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+#share svg {
+  width: 1.5rem;
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+.shared {
+  position: absolute;
+  right: calc(var(--step) * 3);
+  bottom: calc(100% - var(--step) * 0.5);
+  max-width: 17rem;
+  margin: 0;
+  border-radius: 1rem 1rem 0.25rem;
+  background: var(--peach);
+  color: var(--plum);
+  line-height: 1.3;
+}
+.shared:not(:empty) {
+  padding: 0.75rem 1rem;
 }
 
 .drop {
