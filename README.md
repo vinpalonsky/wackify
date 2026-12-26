@@ -29,13 +29,14 @@ Wackify redraws any picture with waves, dots, your own words, a spiral or pen st
 - **Letters:** the picture is written with your own words. Darker areas get thicker letters. It can draw A to Z, Ñ, numbers and a few signs, and removes accents.
 - **Spiral:** a single line goes from the center to the corners, and gets thicker in darker areas.
 - **Pen:** strokes cross more often in darker areas. Change the space, thickness and angle, how loose the hand is, and whether it draws the outlines.
+- **My looks:** press Save this look to keep the effect with its colors and settings inside the app. Your looks appear with a small picture, and one press uses them again. Edit changes their names or deletes them. Open a link takes the link of a shared look, which is how to bring one into the installed app: phones open links in the browser.
 - **Colors:** pick a palette, choose your own inks and paper, or use the colors of the picture.
 - **English or Spanish:** the page opens in the language of the browser, and the round button at the top changes it.
-- **Share a look:** the round button beside the save buttons makes a link with the effect, its colors and its settings, including the words in Letters. Whoever opens it sees that look and can use it on their own picture. Your picture is never part of the link.
-- Save a PNG (a normal image, 3200 pixels on its long side) or an SVG (stays sharp at any size).
+- **Share a look:** the round button beside the save button makes a link with the effect, its colors and its settings, including the words in Letters. Whoever opens it sees that look and can use it on their own picture. Your picture is never part of the link.
+- **Save:** one button saves an image, or a video while the drawing moves. The format is chosen beside it: PNG (a normal image, 3200 pixels on its long side) or SVG (stays sharp at any size), and MP4 or GIF for movement. Some browsers record WebM in place of MP4.
 - **Install it:** Wackify can be an app with its own icon, and it works without internet after the first visit. On an iPhone, open the share menu and choose "Add to Home Screen". On Android and on a computer, Chrome offers it in its menu.
 
-Pictures never leave your device: there is no server, and the published page is not allowed to connect to other sites. Wackify only keeps the language you choose and a copy of its own files, about half a megabyte, and both stay in your browser.
+Pictures never leave your device: there is no server, and the published page is not allowed to connect to other sites. Wackify only keeps the language you choose, the looks you save and a copy of its own files, about half a megabyte. All of it stays in your browser, so another browser or the installed app on an iPhone has its own looks. Clearing the browser's data deletes them; a shared link is a good way to keep a favorite.
 
 ## Run it on your computer
 
@@ -95,7 +96,7 @@ Then add it to the list in `src/filters/index.ts`:
 export const filters: Filter[] = [waves, dots, letters, spiral, pen, stripes];
 ```
 
-Links to a look are made from the same list of settings, by `src/filters/link.ts`. Do not rename a setting or an effect after publishing it, because old links would no longer find it.
+Links to a look are made from the same list of settings, by `src/filters/link.ts`. The looks that people save in the app are kept as the same links. Do not rename a setting or an effect after publishing it, because old links and saved looks would no longer find it.
 
 Every text is written in English in the code. Add its Spanish version to `src/ui/es.ts`; `npm test` lists the ones that are missing. In the page's own code, wrap the text in `t('...')`.
 

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { artwork, look, open } from './page.ts';
+import { artwork, look, open, save } from './page.ts';
 
 // The other tests run without the saved copy, so that each one starts clean.
 test.use({ serviceWorkers: 'allow' });
@@ -28,11 +28,7 @@ test('after one visit, everything works without internet', async ({ page, contex
   await expect.poll(() => look(page)).not.toBe(cat);
   await button(page, 'Move').click();
   await expect(page.locator('#move')).toHaveAttribute('data-motion', 'moving', { timeout: 20_000 });
-  const [file] = await Promise.all([
-    page.waitForEvent('download', { timeout: 20_000 }),
-    button(page, 'Save GIF').click(),
-  ]);
-  expect(file.suggestedFilename()).toBe('macaw-waves.gif');
+  expect((await save(page, 'GIF')).name).toBe('macaw-waves.gif');
   expect(errors).toEqual([]);
 });
 

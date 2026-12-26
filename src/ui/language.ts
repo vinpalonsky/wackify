@@ -46,9 +46,10 @@ export function pageTexts(root: HTMLElement): () => void {
     const place = node;
     if (text) show.push(() => (place.data = before + t(text) + after));
   }
-  for (const element of root.querySelectorAll('[aria-label]')) {
-    const label = element.getAttribute('aria-label')!;
-    show.push(() => element.setAttribute('aria-label', t(label)));
-  }
+  for (const attribute of ['aria-label', 'placeholder'])
+    for (const element of root.querySelectorAll(`[${attribute}]`)) {
+      const text = element.getAttribute(attribute)!;
+      show.push(() => element.setAttribute(attribute, t(text)));
+    }
   return () => show.forEach((update) => update());
 }

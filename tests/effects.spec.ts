@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { artwork, look, open } from './page.ts';
+import { artwork, look, open, save } from './page.ts';
 
 const effect = (page: Page, name: string) => page.getByRole('radio', { name, exact: true });
 const words = (page: Page) => page.getByRole('textbox', { name: 'Your words' });
@@ -14,11 +14,7 @@ for (const name of ['Letters', 'Spiral', 'Pen'])
     await page.waitForTimeout(400);
     const still = await look(page);
 
-    const [svg] = await Promise.all([
-      page.waitForEvent('download'),
-      page.getByRole('button', { name: 'Save SVG' }).click(),
-    ]);
-    expect(svg.suggestedFilename()).toBe(`cat-${name.toLowerCase()}.svg`);
+    expect((await save(page, 'SVG')).name).toBe(`cat-${name.toLowerCase()}.svg`);
 
     await page.getByRole('button', { name: 'Move', exact: true }).click();
     const stop = page.getByRole('button', { name: 'Stop' });

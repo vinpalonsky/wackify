@@ -14,6 +14,9 @@ export function linkOf(filter: Filter, settings: Settings): string {
   return `#${link}`;
 }
 
+/** The part with the look, when a whole address or message was pasted. Empty when there is none. */
+export const findLink = (text: string) => text.match(/#effect=\S+/)?.[0] ?? '';
+
 /** Finds the look in a link, or null when there is none. Links can come from anyone. */
 export function readLink(filters: Filter[], hash: string) {
   const link = new URLSearchParams(hash.slice(1));

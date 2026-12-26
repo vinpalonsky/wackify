@@ -1,4 +1,5 @@
 import { expect, type Page } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
 
 export const artwork = (page: Page) => page.getByRole('img', { name: /^Your picture drawn with/ });
 
@@ -10,6 +11,21 @@ export const look = (page: Page) =>
 export async function open(page: Page, name?: string) {
   await page.goto('/');
   await expect(name ? page.getByRole('img', { name }) : artwork(page)).toHaveAttribute('data-ready', 'true');
+}
+
+export const format = (page: Page, name: string | RegExp) => page.getByRole('radio', { name, exact: true });
+
+/** Chrome records MP4 where the computer has the parts for it, and WebM elsewhere. */
+export const VIDEO = /^(MP4|WebM)$/;
+
+/** Saves the drawing, or its movement, in one of the formats of the selector. */
+export async function save(page: Page, name: string | RegExp) {
+  await format(page, name).check({ force: true });
+  const [file] = await Promise.all([
+    page.waitForEvent('download', { timeout: 20_000 }),
+    page.getByRole('button', { name: /^Save (image|video)$/ }).click(),
+  ]);
+  return { name: file.suggestedFilename(), bytes: await readFile(await file.path()) };
 }
 
 /** The test browser has no graphics card, and the app refuses to be slow, so this insists. */
