@@ -99,7 +99,7 @@ This file holds every idea for the project. Ideas are never deleted; only their 
 - **Risks:** outlines and rows together can look crowded, so the rows need thinner lines.
 
 ### 9. "Simplify" slider based on the Fourier project
-- **Status:** proposed
+- **Status:** in progress (chosen 2026-12-25)
 - **Difficulty:** Medium. **Impact:** Medium.
 - **Now:** the maths in `fourier-series-drawings/functions.py` rebuilds a shape from a sum of waves, but it is only used to move the arrows.
 - **After:** a slider rebuilds each closed outline with fewer or more waves, from a soft blob to the exact shape. No arrows are shown. This gives the Fourier project a real role in the app.
@@ -323,7 +323,7 @@ This file holds every idea for the project. Ideas are never deleted; only their 
 - **Result:** two movements. Drift, the default, moves the dots across while the picture stays in place. Pulse sends a soft ripple out from the center. The movement now also continues when the effect changes. A GIF of the macaw took 2.2 to 2.8 MB.
 
 ### 37. Test in Firefox and Safari
-- **Status:** proposed (2026-12-24)
+- **Status:** rejected for now (2026-12-25). The owner is not interested in it at the moment.
 - **Origin:** noticed while adding movement, video and touch.
 - **Difficulty:** Medium. **Impact:** Medium.
 - **Now:** every test runs only in Chrome.
