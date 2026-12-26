@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
-import { BLACK, WHITE, paint, square } from '../../tests/pictures.ts';
-import { colorAt, darknessAt } from './picture.ts';
+import { BLACK, WHITE, drawnSquare, paint, square } from '../../tests/pictures.ts';
+import { NO_COLOR, colorAt, darknessAt } from './picture.ts';
 
 test('darkness goes from 0 in white areas to 1 in black areas', () => {
   const picture = square();
@@ -17,4 +17,12 @@ test('positions outside the picture use the nearest pixel', () => {
 test('similar photo colors are grouped so drawings stay small', () => {
   const picture = paint(4, 4, (x) => [200 + (x % 2), 90, 40]);
   expect(colorAt(picture, 0, 0)).toBe(colorAt(picture, 1, 0));
+});
+
+test('see-through areas count as white, and take the color of the line beside them', () => {
+  const picture = drawnSquare([200, 30, 30]);
+  expect(darknessAt(picture, 5, 5)).toBeCloseTo(0, 2);
+  expect(colorAt(picture, 50, 50)).toBe('#cc2222');
+  expect(colorAt(picture, 24, 50)).toBe('#cc2222');
+  expect(colorAt(picture, 5, 5)).toBe(NO_COLOR);
 });

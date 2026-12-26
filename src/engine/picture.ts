@@ -3,7 +3,15 @@ export interface Picture {
   width: number;
   height: number;
   data: Uint8ClampedArray;
+  /** A page drawn by hand. Its empty areas are see-through, and effects leave them empty. */
+  seeThrough?: boolean;
+  /** An image that stays as it is, behind what the effect draws. */
+  backdrop?: ImageBitmap;
 }
+
+/** A channel of a pixel, as it looks on white paper. */
+export const onWhite = (data: Uint8ClampedArray, pixel: number, channel: number) =>
+  255 + ((data[pixel * 4 + channel] - 255) * data[pixel * 4 + 3]) / 255;
 
 const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
 
@@ -64,7 +72,8 @@ export function darknessAt(picture: Picture, x: number, y: number): number {
     const { width, height, data } = picture;
     const raw = new Float32Array(width * height);
     for (let i = 0; i < raw.length; i++) {
-      const light = 0.299 * data[i * 4] + 0.587 * data[i * 4 + 1] + 0.114 * data[i * 4 + 2];
+      const light =
+        0.299 * onWhite(data, i, 0) + 0.587 * onWhite(data, i, 1) + 0.114 * onWhite(data, i, 2);
       raw[i] = 1 - light / 255;
     }
     darkness = blur(raw, width, height, 2);
@@ -73,9 +82,42 @@ export function darknessAt(picture: Picture, x: number, y: number): number {
   return darkness[pixelIndex(picture, x, y)];
 }
 
+const coverOf = new WeakMap<Picture, Float32Array>();
+
+/** How much of a point is drawn, from 0 (see-through) to 1. As soft as the darkness. */
+export function coverAt(picture: Picture, x: number, y: number): number {
+  if (!picture.seeThrough) return 1;
+  let cover = coverOf.get(picture);
+  if (!cover) {
+    const { width, height, data } = picture;
+    const raw = new Float32Array(width * height);
+    for (let i = 0; i < raw.length; i++) raw[i] = data[i * 4 + 3] / 255;
+    cover = blur(raw, width, height, 2);
+    coverOf.set(picture, cover);
+  }
+  return cover[pixelIndex(picture, x, y)];
+}
+
+/** What colorAt gives far from anything drawn. Lines of this color are left out. */
+export const NO_COLOR = 'none';
+/** Where to look for a line beside a see-through point, nearest first. */
+const BESIDE = [2, 4, 6, 8, 10, 12].flatMap((far) =>
+  Array.from({ length: 8 }, (_, i) => [
+    far * Math.cos((i * Math.PI) / 4),
+    far * Math.sin((i * Math.PI) / 4),
+  ]),
+);
+
 /** Photo color at a point, rounded to 16 levels per channel so equal colors share one path. */
 export function colorAt(picture: Picture, x: number, y: number): string {
-  const i = pixelIndex(picture, x, y) * 4;
+  let i = pixelIndex(picture, x, y) * 4;
+  if (picture.data[i + 3] < 128) {
+    const isDrawn = ([dx, dy]: number[]) =>
+      picture.data[pixelIndex(picture, x + dx, y + dy) * 4 + 3] >= 128;
+    const beside = BESIDE.find(isDrawn);
+    if (!beside) return NO_COLOR;
+    i = pixelIndex(picture, x + beside[0], y + beside[1]) * 4;
+  }
   let hex = '#';
   for (let c = 0; c < 3; c++) hex += Math.round(picture.data[i + c] / 17).toString(16).repeat(2);
   return hex;

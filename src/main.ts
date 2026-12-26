@@ -20,7 +20,7 @@ import {
   t,
   type Language,
 } from './ui/language.ts';
-import { loadPicture } from './ui/load.ts';
+import { loadBackdrop, loadPicture } from './ui/load.ts';
 import { logoPicture, logoSettings, paintLogo } from './ui/logo.ts';
 import { buildPanel, choiceField } from './ui/panel.ts';
 import { Mover, type Motion } from './ui/mover.ts';
@@ -66,10 +66,10 @@ const newWorker = () =>
 const renderer = new Renderer(
   newWorker(),
   (result) => {
-    drawing = result;
-    paint(result, artwork, 2);
+    drawing = { ...result, backdrop: picture?.backdrop };
+    paint(drawing, artwork, 2);
     touch.wake();
-    if (picture) compare.show(picture);
+    if (picture) compare.show(picture, result.background);
     artwork.dataset.ready = 'true';
     for (const button of stillButtons) button.disabled = false;
     if (sketch.isOpen) sketch.settle();
@@ -102,6 +102,7 @@ const touch = new Touch({
   artwork,
   layer: find<HTMLCanvasElement>('touch'),
   paper: () => String(settings[current].paper),
+  backdrop: () => picture?.backdrop,
   isMoving: () => mover.motion === 'moving',
 });
 const compare = new Compare({
@@ -120,6 +121,7 @@ touch.on = away.checked;
 function showSettings() {
   showPanel(settings[current], mover.motion !== 'still');
   showStyles(settings[current]);
+  if (sketch.isOpen) sketch.showPaper(String(settings[current].paper));
 }
 
 function showMotion(motion: Motion) {
@@ -213,10 +215,11 @@ async function usePicture(source: File | string, name: string) {
     if (turn !== newest) return;
     showPicture(loaded, name);
   } catch {
-    if (turn === newest)
-      tell('“{name}” could not be opened as a picture. Try a JPG, PNG or WebP.', { name });
+    if (turn === newest) tellUnreadable(name);
   }
 }
+const tellUnreadable = (name: string) =>
+  tell('“{name}” could not be opened as a picture. Try a JPG, PNG or WebP.', { name });
 
 /** Drawing a picture by hand, on a white page in place of the artwork. */
 const sketch = new Sketch({
@@ -226,6 +229,8 @@ const sketch = new Sketch({
     drawnPage = page;
     showPicture(page, 'My drawing');
   },
+  paper: (paper) => change({ paper }),
+  load: (file) => loadBackdrop(file).catch(() => tellUnreadable(file.name)),
   done: finishDrawing,
 });
 const drawButton = find<HTMLButtonElement>('draw');
@@ -239,7 +244,7 @@ drawButton.addEventListener('click', () => {
   compare.close();
   touch.on = false;
   // With the user's own inks, a red brush could come out blue.
-  useLook(filterById(current), { colors: 'photo', paper: '#ffffff' });
+  useLook(filterById(current), { colors: 'photo', paper: sketch.paper });
   looksBefore = earlier.length;
   if (picture !== drawnPage) beforeDrawing = { picture, name: pictureName };
   document.body.classList.add('drawing');
@@ -257,7 +262,7 @@ function finishDrawing() {
   stopDrawing();
   drawButton.focus();
   // Nobody wants to keep an empty page.
-  if (!sketch.isEmpty || !beforeDrawing.picture) return;
+  if (!sketch.isBlank || !beforeDrawing.picture) return;
   if (earlier.length === looksBefore) goBack();
   showPicture(beforeDrawing.picture, beforeDrawing.name);
 }

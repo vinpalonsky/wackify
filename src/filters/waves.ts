@@ -1,6 +1,6 @@
 import { linePath } from '../engine/drawing.ts';
 import { findEdges, type Edge } from '../engine/edges.ts';
-import { colorAt, darknessAt, type Picture } from '../engine/picture.ts';
+import { NO_COLOR, colorAt, darknessAt, type Picture } from '../engine/picture.ts';
 import { waveAlong } from '../engine/wave.ts';
 import { PathsByColor, colorControls, difference, inkNeeded, inks, surpriseColors } from './colors.ts';
 import { choice, color, defineFilter, range, toggle } from './filter.ts';
@@ -217,9 +217,11 @@ function addInPhotoColors(
     const nx = (-dy / size) * SIDE;
     const ny = (dx / size) * SIDE;
     const [x, y] = [line[at * 2], line[at * 2 + 1]];
-    const sides = [colorAt(picture, x + nx, y + ny), colorAt(picture, x - nx, y - ny)];
+    const sides = [colorAt(picture, x + nx, y + ny), colorAt(picture, x - nx, y - ny)].filter(
+      (color) => color !== NO_COLOR,
+    );
     // The side closest to the paper color would be hard to see.
     sides.sort((a, b) => difference(b, paper) - difference(a, paper));
-    to.add(sides[0], linePath(wave.slice(i * 2, (i + PIECE + 1) * 2), false));
+    to.add(sides[0] ?? NO_COLOR, linePath(wave.slice(i * 2, (i + PIECE + 1) * 2), false));
   }
 }

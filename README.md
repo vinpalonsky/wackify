@@ -17,7 +17,7 @@ Wackify redraws any picture with waves, dots, your own words, a spiral or pen st
 ## What you can do
 
 - Choose, drop or paste a picture, or try a sample. The result appears by itself and follows every change.
-- **Draw your own:** draw a picture on a white page, with six colors and three brushes. Each line becomes waves, or any other effect, when you lift the mouse or finger. Closed shapes are filled with color. The drawing is not kept when the page closes, so save the result.
+- **Draw your own:** draw a picture on an empty page, with six colors and three brushes. Each line becomes waves, or any other effect, when you lift the mouse or finger. Closed shapes are filled with color. Put a color or an image behind the lines; a switch gives the image the effect too. The drawing is not kept when the page closes, so save the result.
 - **Styles:** pick a ready-made look for each effect, or press Surprise me for a random one. Back returns to the look before it, and Reset to the starting settings.
 - **Waves:** change the detail, frequency, height and thickness. Use one or two waves, shift them against each other, and fill the shapes with more waves.
 - **Shape:** in Waves, and in the outlines of Pen, a slider takes the shapes from soft blobs to the exact outline. While the drawing moves, a switch makes them melt and form again.
@@ -102,7 +102,7 @@ There are five kinds of setting: `range`, `color`, `toggle`, `choice` and `text`
 
 ## How it works
 
-1. `src/ui/load.ts` opens the picture and resizes it to 800 pixels on its long side. `src/ui/sketch.ts` makes a picture from what you draw by hand, and everything after that is the same.
+1. `src/ui/load.ts` opens the picture and resizes it to 800 pixels on its long side. `src/ui/sketch.ts` makes a picture from what you draw by hand, and everything after that is the same. The empty areas of that page are see-through, so effects leave them empty and the background shows.
 2. `src/engine/worker.ts` runs the filter in the background, so the page never freezes. `renderer.ts` skips outdated settings while you drag a slider.
 3. `src/engine/edges.ts` finds where the color changes and joins those pixels into smooth lines. `fourier.ts` can rebuild each line from only a few simple waves (a Fourier series), which gives the soft shapes. `wave.ts` bends the lines into waves.
 4. The filter returns a list of SVG paths. The screen, the PNG and the SVG are all made from that same list.

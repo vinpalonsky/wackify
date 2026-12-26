@@ -31,7 +31,7 @@ addEventListener('message', ({ data }: MessageEvent<Request>) => {
 /** Paints one moment of the loop. Videos need an even number of pixels on both sides. */
 function makeFrame(id: string, settings: Settings, turn: number): ImageBitmap {
   const filter = filterById(id);
-  const drawing = filter.draw(picture, settings as never, turn);
+  const drawing = { ...filter.draw(picture, settings as never, turn), backdrop: picture.backdrop };
   const scale = FRAME_LONG_SIDE / Math.max(drawing.width, drawing.height);
   const even = (length: number) => (Math.round((length * scale) / 2) * 2) / scale;
   const canvas = new OffscreenCanvas(1, 1);

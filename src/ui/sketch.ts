@@ -2,8 +2,12 @@ import type { Picture } from '../engine/picture.ts';
 import { closesShape, smoothPath } from '../engine/stroke.ts';
 import { t } from './language.ts';
 
-const WIDTH = 800;
-const HEIGHT = 600;
+interface Size {
+  width: number;
+  height: number;
+}
+/** An image behind the drawing gives the page its own shape. */
+const PAGE: Size = { width: 800, height: 600 };
 /** The sheet has more pixels than the picture, like the artwork below it. */
 const SHARP = 2;
 
@@ -24,6 +28,8 @@ interface Stroke {
   color: string;
   width: number;
   filled: boolean;
+  /** The size of the page it was drawn on. */
+  page: Size;
 }
 
 interface Options {
@@ -32,13 +38,22 @@ interface Options {
   tools: HTMLElement;
   /** Receives the whole drawing each time it changes. */
   change: (picture: Picture) => void;
+  /** The user chose another color for the page. */
+  paper: (color: string) => void;
+  /** Opens an image for the background, or explains why it cannot. */
+  load: (file: File) => Promise<ImageBitmap | void>;
   done: () => void;
 }
 
 type Context = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
 
-function brush(context: Context, { points, color, width, filled }: Stroke) {
+function brush(context: Context, { points, color, width, filled, page }: Stroke, on: Size) {
   const path = new Path2D(smoothPath(points));
+  // On a page with another shape, the whole drawing stays in the middle.
+  const scale = Math.min(on.width / page.width, on.height / page.height);
+  context.save();
+  context.translate((on.width - page.width * scale) / 2, (on.height - page.height * scale) / 2);
+  context.scale(scale, scale);
   context.strokeStyle = context.fillStyle = color;
   context.lineWidth = width;
   context.lineCap = context.lineJoin = 'round';
@@ -47,11 +62,13 @@ function brush(context: Context, { points, color, width, filled }: Stroke) {
     context.fill(path);
   }
   context.stroke(path);
+  context.restore();
 }
 
-/** A white page to draw a picture on, with a brush and a few tools. */
+/** A page to draw a picture on, with a brush, a background and a few tools. */
 export class Sketch {
   isOpen = false;
+  paper = '#ffffff';
   private readonly options: Options;
   /** The lines on the page after each step, for Undo. */
   private readonly steps: Stroke[][] = [[]];
@@ -59,19 +76,24 @@ export class Sketch {
   private color = COLORS.Black;
   private width = BRUSHES['Medium brush'];
   private fill = true;
+  private page = PAGE;
+  private image: ImageBitmap | null = null;
+  /** Whether the image gets the effect too, or stays as it is. */
+  private mixed = false;
   private undoButton!: HTMLButtonElement;
   private clearButton!: HTMLButtonElement;
+  private showBackground!: () => void;
 
   constructor(options: Options) {
     this.options = options;
     const { sheet } = options;
-    sheet.width = WIDTH * SHARP;
-    sheet.height = HEIGHT * SHARP;
+    this.shapeSheet();
 
     sheet.addEventListener('pointerdown', (event) => {
       if (!event.isPrimary || event.button !== 0) return;
       sheet.setPointerCapture(event.pointerId);
-      this.line = { points: [], color: this.color, width: this.width, filled: false };
+      const { color, width, page } = this;
+      this.line = { points: [], color, width, filled: false, page };
       this.follow(event);
     });
     sheet.addEventListener('pointermove', (event) => {
@@ -96,6 +118,16 @@ export class Sketch {
     return !this.lines.length;
   }
 
+  /** Without lines and without an image there is nothing to keep. */
+  get isBlank() {
+    return this.isEmpty && !this.image;
+  }
+
+  showPaper(color: string) {
+    this.paper = color;
+    this.showBackground();
+  }
+
   open() {
     this.isOpen = true;
     this.options.sheet.hidden = this.options.tools.hidden = false;
@@ -114,15 +146,29 @@ export class Sketch {
   settle() {
     const context = this.options.sheet.getContext('2d')!;
     context.resetTransform();
-    context.clearRect(0, 0, WIDTH * SHARP, HEIGHT * SHARP);
+    context.clearRect(0, 0, this.page.width * SHARP, this.page.height * SHARP);
     context.scale(SHARP, SHARP);
-    if (this.line) brush(context, this.line);
-    else if (this.isOpen && this.isEmpty) {
+    if (this.line) brush(context, this.line, this.page);
+    else if (this.isOpen && this.isBlank) {
       context.font = '700 44px "Shantell Sans Variable"';
       context.textAlign = 'center';
       context.fillStyle = '#8d819c';
-      context.fillText(t('Draw something here'), WIDTH / 2, HEIGHT / 2);
+      context.fillText(t('Draw something here'), this.page.width / 2, this.page.height / 2);
     }
+  }
+
+  private shapeSheet() {
+    this.options.sheet.width = this.page.width * SHARP;
+    this.options.sheet.height = this.page.height * SHARP;
+  }
+
+  private setImage(image: ImageBitmap | null) {
+    this.image = image;
+    if (!image) this.mixed = false;
+    this.page = image ? { width: image.width / 2, height: image.height / 2 } : PAGE;
+    this.shapeSheet();
+    this.showBackground();
+    this.update();
   }
 
   private get lines() {
@@ -136,15 +182,15 @@ export class Sketch {
     // Browsers join several movements into one event. The ones in between make rounder lines.
     const places = event.getCoalescedEvents?.() ?? [];
     for (const { clientX, clientY } of places.length ? places : [event]) {
-      const x = Math.round(((clientX - box.left) / box.width) * WIDTH * 10) / 10;
-      const y = Math.round(((clientY - box.top) / box.height) * HEIGHT * 10) / 10;
+      const x = Math.round(((clientX - box.left) / box.width) * this.page.width * 10) / 10;
+      const y = Math.round(((clientY - box.top) / box.height) * this.page.height * 10) / 10;
       const [lastX, lastY] = points.slice(-2);
       if (points.length && Math.hypot(x - lastX, y - lastY) < 2) continue;
       points.push(x, y);
     }
     // The first line also takes the invitation to draw away.
     if (this.isEmpty) this.settle();
-    else brush(sheet.getContext('2d')!, this.line!);
+    else brush(sheet.getContext('2d')!, this.line!, this.page);
   }
 
   private lift() {
@@ -152,7 +198,7 @@ export class Sketch {
     if (!line) return;
     this.line = null;
     line.filled = this.fill && closesShape(line.points);
-    brush(this.options.sheet.getContext('2d')!, line);
+    brush(this.options.sheet.getContext('2d')!, line, this.page);
     this.steps.push([...this.lines, line]);
     this.update();
   }
@@ -176,14 +222,70 @@ export class Sketch {
 
   private update() {
     this.showSteps();
-    const context = new OffscreenCanvas(WIDTH, HEIGHT).getContext('2d', {
+    const { image, mixed, page } = this;
+    const { width, height } = page;
+    const context = new OffscreenCanvas(width, height).getContext('2d', {
       willReadFrequently: true,
     })!;
-    context.fillStyle = '#ffffff';
-    context.fillRect(0, 0, WIDTH, HEIGHT);
-    for (const line of this.lines) brush(context, line);
-    const { data } = context.getImageData(0, 0, WIDTH, HEIGHT);
-    this.options.change({ width: WIDTH, height: HEIGHT, data });
+    if (image && mixed) context.drawImage(image, 0, 0, width, height);
+    for (const line of this.lines) brush(context, line, page);
+    const { data } = context.getImageData(0, 0, width, height);
+    this.options.change(
+      image && mixed
+        ? { width, height, data }
+        : { width, height, data, seeThrough: true, backdrop: image ?? undefined },
+    );
+  }
+
+  /** The color of the page, or an image that stays as it is or gets the effect too. */
+  private buildBackground(action: (label: string, use: () => void) => HTMLButtonElement) {
+    const group = document.createElement('div');
+    group.className = 'backdrop';
+    group.setAttribute('role', 'group');
+    group.setAttribute('aria-label', t('Background'));
+    const title = document.createElement('span');
+    title.textContent = t('Background');
+
+    const input = (type: string, name: string, ...content: string[]) => {
+      const label = document.createElement('label');
+      const field = document.createElement('input');
+      field.type = type;
+      field.setAttribute('aria-label', name);
+      label.append(field, ...content);
+      return { label, field };
+    };
+    const color = input('color', t('Background color'), t('Color'));
+    color.field.addEventListener('input', () => this.options.paper(color.field.value));
+    const file = input('file', t('Background image'), t('Image'));
+    file.label.className = 'button';
+    file.field.accept = 'image/*';
+    file.field.addEventListener('change', async () => {
+      const chosen = file.field.files?.[0];
+      file.field.value = '';
+      const image = chosen && (await this.options.load(chosen));
+      // The page may be closed by the time a big image is open.
+      if (image && this.isOpen) this.setImage(image);
+    });
+    const mix = action(t('Effect on the image'), () => {
+      this.mixed = !this.mixed;
+      this.showBackground();
+      this.update();
+    });
+    const remove = action(t('Remove image'), () => {
+      this.setImage(null);
+      file.field.focus();
+    });
+
+    this.showBackground = () => {
+      color.field.value = this.paper;
+      // The color cannot be seen behind an image that stays as it is.
+      color.label.hidden = Boolean(this.image) && !this.mixed;
+      mix.hidden = remove.hidden = !this.image;
+      mix.setAttribute('aria-pressed', String(this.mixed));
+    };
+    this.showBackground();
+    group.append(title, color.label, file.label, mix, remove);
+    return group;
   }
 
   /** Builds the tools in the current language. The drawing and the chosen tools stay. */
@@ -234,6 +336,7 @@ export class Sketch {
       pick(t('Color'), 'inks', COLORS, this.color, (color) => (this.color = color)),
       pick(t('Brush'), 'brushes', BRUSHES, this.width, (width) => (this.width = width)),
       actions,
+      this.buildBackground(action),
     );
     this.showSteps();
     if (!this.line && this.isEmpty) this.settle();

@@ -386,6 +386,52 @@ header p {
 .brushes :checked + span {
   background: var(--plum);
 }
+.tools .backdrop {
+  display: flex;
+  flex-wrap: wrap;
+  flex-basis: 100%;
+  align-items: center;
+  gap: 0.375rem;
+}
+.backdrop > span {
+  margin-right: 0.375rem;
+  font-weight: 700;
+}
+.tools .backdrop label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: auto;
+  padding-right: 0.5rem;
+  border-radius: 99rem;
+  cursor: pointer;
+}
+.tools .backdrop [hidden] {
+  display: none;
+}
+.tools .backdrop [type='color'] {
+  position: static;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 2px solid var(--peach);
+  border-radius: 50%;
+  overflow: hidden;
+  background: none;
+  opacity: 1;
+}
+.tools .backdrop .button {
+  height: 2.75rem;
+  padding: 0 0.875rem;
+  background: var(--plum-light);
+  font-weight: 700;
+}
+.tools .backdrop .button:hover {
+  background: var(--plum-soft);
+}
+.tools [type='file'] {
+  font-size: 0;
+}
 .tools button {
   min-height: 2.75rem;
   padding: 0 0.875rem;
@@ -736,11 +782,11 @@ details .group {
   background: none;
   cursor: pointer;
 }
-.color input::-webkit-color-swatch-wrapper {
+:is(.color, .backdrop) input::-webkit-color-swatch-wrapper {
   padding: 0;
 }
-.color input::-webkit-color-swatch,
-.color input::-moz-color-swatch {
+:is(.color, .backdrop) input::-webkit-color-swatch,
+:is(.color, .backdrop) input::-moz-color-swatch {
   border: 0;
 }
 

@@ -1,5 +1,5 @@
 import type { DrawingPath } from '../engine/drawing.ts';
-import { darknessAt, type Picture } from '../engine/picture.ts';
+import { NO_COLOR, coverAt, darknessAt, type Picture } from '../engine/picture.ts';
 import { choice, color } from './filter.ts';
 import type { Luck } from './luck.ts';
 
@@ -58,7 +58,10 @@ export function inkNeeded(picture: Picture, paper: string) {
   const darkPaper = isDark(paper);
   return (x: number, y: number) => {
     const dark = darknessAt(picture, x, y);
-    return darkPaper ? 1 - dark : dark;
+    if (!picture.seeThrough) return darkPaper ? 1 - dark : dark;
+    // Every line drawn by hand should be seen, also a yellow one on white.
+    const cover = coverAt(picture, x, y);
+    return 0.35 * cover + 0.65 * (darkPaper ? Math.max(0, cover - dark) : dark);
   };
 }
 
@@ -74,6 +77,7 @@ export class PathsByColor {
   private readonly parts = new Map<string, string[]>();
 
   add(color: string, d: string) {
+    if (color === NO_COLOR) return;
     const parts = this.parts.get(color);
     if (parts) parts.push(d);
     else this.parts.set(color, [d]);

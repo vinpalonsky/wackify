@@ -13,8 +13,22 @@ function download(blob: Blob, name: string) {
   setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
 }
 
-export function saveSvg(drawing: Drawing, name: string) {
-  download(new Blob([toSvg(drawing)], { type: 'image/svg+xml' }), `${name}.svg`);
+/** Writes an image as text, to put it inside an SVG. */
+async function asText(image: ImageBitmap): Promise<string> {
+  const canvas = new OffscreenCanvas(image.width, image.height);
+  canvas.getContext('2d')!.drawImage(image, 0, 0);
+  const blob = await canvas.convertToBlob({ type: 'image/jpeg', quality: 0.9 });
+  return new Promise((done, fail) => {
+    const reader = new FileReader();
+    reader.onload = () => done(String(reader.result));
+    reader.onerror = () => fail(reader.error);
+    reader.readAsDataURL(blob);
+  });
+}
+
+export async function saveSvg(drawing: Drawing, name: string) {
+  const backdrop = drawing.backdrop && (await asText(drawing.backdrop));
+  download(new Blob([toSvg(drawing, backdrop)], { type: 'image/svg+xml' }), `${name}.svg`);
 }
 
 export async function savePng(drawing: Drawing, name: string) {
