@@ -551,3 +551,7 @@ logoPicture().then((picture) => {
   logoRenderer.setPicture(picture);
   logoRenderer.draw(current, logoSettings(current, settings[current]));
 });
+
+// A copy for use without internet. The app works the same if the browser does not allow it.
+if (import.meta.env.PROD && 'serviceWorker' in navigator)
+  addEventListener('load', () => navigator.serviceWorker.register('./offline.js').catch(() => {}));

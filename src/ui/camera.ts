@@ -46,7 +46,8 @@ export class Camera {
   /** Asks for the camera. It only starts if it is still wanted once the user has answered. */
   async open(isWanted: () => boolean, which: MediaTrackConstraints = { facingMode: 'user' }) {
     const stream = await navigator.mediaDevices.getUserMedia({
-      video: { width: { ideal: 1280 }, height: { ideal: 720 }, ...which },
+      // More frames would not look smoother, but they would warm up a phone.
+      video: { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 }, ...which },
     });
     if (!isWanted()) {
       for (const track of stream.getTracks()) track.stop();
